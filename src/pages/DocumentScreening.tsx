@@ -1,223 +1,799 @@
-import React, { useState, useRef, useCallback } from 'react';
-import VerificationResults from '../components/VerificationResults';
-import { useNavigate } from 'react-router-dom';
-import { UploadCloud, File as FileIcon, PlayCircle, Loader2, RefreshCw, Activity, Camera } from 'lucide-react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/src/components/ui/card';
-import { Button } from '@/src/components/ui/button';
-import { Progress } from '@/src/components/ui/progress';
-import { useScreening } from '@/src/context/ScreeningContext';
-import Webcam from 'react-webcam'; // ASLI CAMERA IMPORT
+import React, { useState, useRef, useCallback } from "react";
+import VerificationResults from "../components/VerificationResults";
+import { useNavigate } from "react-router-dom";
+import {
+  UploadCloud,
+  File as FileIcon,
+  PlayCircle,
+  Loader2,
+  RefreshCw,
+  Camera,
+  CheckCircle2,
+} from "lucide-react";
+
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  CardFooter,
+} from "@/src/components/ui/card";
+
+import { Button } from "@/src/components/ui/button";
+import { Progress } from "@/src/components/ui/progress";
+import { useScreening } from "@/src/context/ScreeningContext";
+import Webcam from "react-webcam";
 
 export default function DocumentScreening() {
   const navigate = useNavigate();
-  const { status, progress, startScreening, resetScreening } = useScreening();
-  
-  const [fileUploaded, setFileUploaded] = useState(false);
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [isCameraOpen, setIsCameraOpen] = useState(false); // Camera UI state
-  const [cameraError, setCameraError] = useState<string | null>(null);
-  
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const webcamRef = useRef<Webcam>(null);
 
-  // 1. File Picker function
-  const triggerFileSelect = () => {
-    fileInputRef.current?.click();
+  const {
+    status,
+    progress,
+    startScreening,
+    resetScreening,
+  } = useScreening();
+
+  // =====================================================
+  // DOCUMENT FILES
+  // =====================================================
+
+  const [primaryFile, setPrimaryFile] = useState<File | null>(null);
+  const [secondaryFile, setSecondaryFile] = useState<File | null>(null);
+
+  // =====================================================
+  // CAMERA STATES
+  // =====================================================
+
+  const [primaryCameraOpen, setPrimaryCameraOpen] = useState(false);
+  const [secondaryCameraOpen, setSecondaryCameraOpen] = useState(false);
+
+  const [primaryCameraError, setPrimaryCameraError] =
+    useState<string | null>(null);
+
+  const [secondaryCameraError, setSecondaryCameraError] =
+    useState<string | null>(null);
+
+  // =====================================================
+  // REFS
+  // =====================================================
+
+  const primaryInputRef = useRef<HTMLInputElement>(null);
+  const secondaryInputRef = useRef<HTMLInputElement>(null);
+
+  const primaryWebcamRef = useRef<Webcam>(null);
+  const secondaryWebcamRef = useRef<Webcam>(null);
+
+  // =====================================================
+  // FILE PICKERS
+  // =====================================================
+
+  const triggerPrimarySelect = () => {
+    primaryInputRef.current?.click();
   };
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const triggerSecondarySelect = () => {
+    secondaryInputRef.current?.click();
+  };
+
+  // =====================================================
+  // VISA FILE UPLOAD
+  // =====================================================
+
+  const handlePrimaryFileChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = event.target.files?.[0];
-    if (file) {
-      setSelectedFile(file);
-      setFileUploaded(true);
-      setIsCameraOpen(false); // File aate hi camera band
+
+    if (!file) {
+      return;
     }
+
+    setPrimaryFile(file);
+    setPrimaryCameraOpen(false);
+    setPrimaryCameraError(null);
   };
 
-  // 2. Base64 to File Converter (Camera se aayi photo ko File me badalna)
-  const dataURLtoFile = (dataurl: string, filename: string) => {
-    let arr = dataurl.split(','), mime = arr[0].match(/:(.*?);/)?.[1],
-        bstr = atob(arr[1]), n = bstr.length, u8arr = new Uint8Array(n);
-    while(n--){
-        u8arr[n] = bstr.charCodeAt(n);
-    }
-    return new File([u8arr], filename, {type:mime});
-  }
+  // =====================================================
+  // PASSPORT FILE UPLOAD
+  // =====================================================
 
-  // 3. Asli Photo Click karne ka function
-  const capturePhoto = useCallback(() => {
-    const imageSrc = webcamRef.current?.getScreenshot();
-    if (imageSrc) {
-      const file = dataURLtoFile(imageSrc, "live_capture.jpg");
-      setSelectedFile(file);
-      setFileUploaded(true);
-      setIsCameraOpen(false); // Photo click hote hi camera close
+  const handleSecondaryFileChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = event.target.files?.[0];
+
+    if (!file) {
+      return;
     }
-  }, [webcamRef]);
+
+    setSecondaryFile(file);
+    setSecondaryCameraOpen(false);
+    setSecondaryCameraError(null);
+  };
+
+  // =====================================================
+  // BASE64 -> FILE
+  // =====================================================
+
+  const dataURLtoFile = (
+    dataurl: string,
+    filename: string
+  ): File => {
+    const arr = dataurl.split(",");
+
+    const mime =
+      arr[0].match(/:(.*?);/)?.[1] || "image/jpeg";
+
+    const bstr = atob(arr[1]);
+    const n = bstr.length;
+    const u8arr = new Uint8Array(n);
+
+    for (let i = 0; i < n; i++) {
+      u8arr[i] = bstr.charCodeAt(i);
+    }
+
+    return new File([u8arr], filename, {
+      type: mime,
+    });
+  };
+
+  // =====================================================
+  // CAPTURE VISA
+  // =====================================================
+
+  const capturePrimaryPhoto = useCallback(() => {
+    const imageSrc =
+      primaryWebcamRef.current?.getScreenshot();
+
+    if (!imageSrc) {
+      setPrimaryCameraError(
+        "Could not capture the Visa image. Please try again."
+      );
+      return;
+    }
+
+    const file = dataURLtoFile(
+      imageSrc,
+      "visa_live_capture.jpg"
+    );
+
+    setPrimaryFile(file);
+    setPrimaryCameraOpen(false);
+    setPrimaryCameraError(null);
+  }, []);
+
+  // =====================================================
+  // CAPTURE PASSPORT
+  // =====================================================
+
+  const captureSecondaryPhoto = useCallback(() => {
+    const imageSrc =
+      secondaryWebcamRef.current?.getScreenshot();
+
+    if (!imageSrc) {
+      setSecondaryCameraError(
+        "Could not capture the Passport image. Please try again."
+      );
+      return;
+    }
+
+    const file = dataURLtoFile(
+      imageSrc,
+      "passport_live_capture.jpg"
+    );
+
+    setSecondaryFile(file);
+    setSecondaryCameraOpen(false);
+    setSecondaryCameraError(null);
+  }, []);
+
+  // =====================================================
+  // CLEAR EVERYTHING
+  // =====================================================
 
   const handleClear = () => {
-    setFileUploaded(false);
-    setSelectedFile(null);
-    setIsCameraOpen(false);
-    if (fileInputRef.current) fileInputRef.current.value = '';
+    setPrimaryFile(null);
+    setSecondaryFile(null);
+
+    setPrimaryCameraOpen(false);
+    setSecondaryCameraOpen(false);
+
+    setPrimaryCameraError(null);
+    setSecondaryCameraError(null);
+
+    if (primaryInputRef.current) {
+      primaryInputRef.current.value = "";
+    }
+
+    if (secondaryInputRef.current) {
+      secondaryInputRef.current.value = "";
+    }
+
     resetScreening();
   };
 
-  const handleStart = () => {
-    if (selectedFile) {
-      startScreening(selectedFile);
+  // =====================================================
+  // START SCREENING
+  // =====================================================
+
+  const handleStart = async () => {
+    // Both documents are required
+    if (!primaryFile || !secondaryFile) {
+      alert(
+        "Please upload both Visa and Passport before screening."
+      );
+      return;
+    }
+
+    try {
+      console.log("Starting screening...");
+      console.log("Visa:", primaryFile.name);
+      console.log("Passport:", secondaryFile.name);
+
+      // IMPORTANT:
+      // Send BOTH documents to ScreeningContext
+      await startScreening(
+        primaryFile,
+        secondaryFile
+      );
+    } catch (error) {
+      console.error(
+        "Screening failed:",
+        error
+      );
+
+      alert(
+        "Screening failed. Please make sure the backend is running."
+      );
     }
   };
 
+  // =====================================================
+  // NAVIGATE TO RESULT
+  // =====================================================
+
   React.useEffect(() => {
-    if (status === 'complete') {
+    if (status === "complete") {
       const timer = setTimeout(() => {
-        navigate('/result');
+        navigate("/result");
       }, 1000);
+
       return () => clearTimeout(timer);
     }
   }, [status, navigate]);
 
+  // =====================================================
+  // CAMERA ERROR HELPER
+  // =====================================================
+
+  const getCameraError = (
+    err: any,
+    documentName: string
+  ) => {
+    const name = err?.name || "";
+
+    if (
+      name === "NotAllowedError" ||
+      name === "PermissionDeniedError"
+    ) {
+      return `Camera access was denied. Allow camera permission or use Upload ${documentName} instead.`;
+    }
+
+    if (
+      name === "NotFoundError" ||
+      name === "DevicesNotFoundError"
+    ) {
+      return `No camera was found. Please use Upload ${documentName} instead.`;
+    }
+
+    if (
+      name === "NotReadableError" ||
+      name === "TrackStartError"
+    ) {
+      return "The camera is already being used by another application or browser tab.";
+    }
+
+    return `Could not access the camera. Please use Upload ${documentName} instead.`;
+  };
+
+  // =====================================================
+  // UI
+  // =====================================================
+
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="mx-auto max-w-5xl space-y-6">
+
+      {/* =================================================
+          HEADER
+      ================================================= */}
+
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">Document Screening</h1>
-        <p className="text-slate-400">Upload ID or use live camera for AI analysis.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          Document Screening
+        </h1>
+
+        <p className="text-slate-500">
+          Upload or capture the primary Visa and secondary
+          Passport for AI-powered verification.
+        </p>
       </div>
 
-      <Card>
+      {/* =================================================
+          SCREENING CARD
+      ================================================= */}
+
+      <Card className="border-slate-200 bg-white shadow-sm">
+
         <CardHeader>
-          <CardTitle>Screening Input</CardTitle>
-          <CardDescription>Upload document securely or capture live feed</CardDescription>
+          <CardTitle className="text-slate-900">
+            Screening Input
+          </CardTitle>
+
+          <CardDescription className="text-slate-500">
+            Both documents are required before screening.
+          </CardDescription>
         </CardHeader>
-        <CardContent>
-          {!fileUploaded ? (
-            <div className="space-y-4">
-              
-              {/* --- NEW ASLI CAMERA UI --- */}
-              {isCameraOpen ? (
-                <div className="border-2 border-cyan-500/50 rounded-xl overflow-hidden flex flex-col items-center bg-black relative">
-                  <Webcam
-                    audio={false}
-                    ref={webcamRef}
-                    screenshotFormat="image/jpeg"
-                    videoConstraints={{ facingMode: "environment" }}
-                    className="w-full h-auto max-h-[400px] object-cover"
-                    onUserMediaError={(err) => {
-                      // A device with no camera, a denied permission, or a
-                      // camera already in use by another app/tab all land
-                      // here. Without this, react-webcam just shows a blank
-                      // black box with no explanation -- not viable for
-                      // "works on any device" when plenty of devices won't
-                      // have a usable camera or will deny access.
-                      const name = (err as any)?.name || '';
-                      let message = 'Could not access the camera. Please use "Upload File" instead.';
-                      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
-                        message = 'Camera access was denied. Allow camera permission in your browser settings, or use "Upload File" instead.';
-                      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-                        message = 'No camera was found on this device. Please use "Upload File" instead.';
-                      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
-                        message = 'The camera is already in use by another app or browser tab. Close it and try again, or use "Upload File" instead.';
-                      }
-                      setCameraError(message);
-                      setIsCameraOpen(false);
-                    }}
-                  />
-                  <div className="absolute bottom-4 flex gap-4">
-                    <Button onClick={() => setIsCameraOpen(false)} variant="destructive">
-                      Cancel
-                    </Button>
-                    <Button onClick={capturePhoto} className="bg-cyan-600 hover:bg-cyan-500 text-white">
-                      <Camera className="w-4 h-4 mr-2" /> Click Photo
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                /* --- DEFAULT UPLOAD UI --- */
-                <div className="border-2 border-dashed border-slate-700 rounded-xl p-12 flex flex-col items-center justify-center text-center hover:bg-slate-800/50 transition-colors bg-slate-900/20">
-                  {cameraError && (
-                    <div className="mb-6 px-4 py-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300 text-sm max-w-md">
-                      {cameraError}
-                    </div>
-                  )}
-                  <input 
-                    type="file" 
-                    ref={fileInputRef} 
-                    onChange={handleFileChange} 
-                    className="hidden" 
-                    accept="image/jpeg, image/png, application/pdf" 
-                  />
 
-                  <div className="flex gap-6 mb-6">
-                    {/* UPLOAD BUTTON */}
-                    <div className="flex flex-col items-center cursor-pointer hover:scale-105 transition-transform" onClick={triggerFileSelect}>
-                      <div className="p-4 bg-slate-800 rounded-full mb-3 hover:bg-slate-700">
-                        <UploadCloud className="w-8 h-8 text-cyan-400" />
-                      </div>
-                      <span className="text-sm font-medium text-slate-300">Upload File</span>
-                    </div>
+        <CardContent className="space-y-8">
 
-                    {/* LIVE CAMERA BUTTON */}
-                    <div className="flex flex-col items-center cursor-pointer hover:scale-105 transition-transform" onClick={() => { setCameraError(null); setIsCameraOpen(true); }}>
-                      <div className="p-4 bg-slate-800 rounded-full mb-3 hover:bg-slate-700">
-                        <Camera className="w-8 h-8 text-cyan-400" />
-                      </div>
-                      <span className="text-sm font-medium text-slate-300">Open Camera</span>
-                    </div>
-                  </div>
+          {/* =================================================
+              PRIMARY DOCUMENT - VISA
+          ================================================= */}
 
-                  <p className="text-sm text-slate-500">Supported formats: JPG, PNG, PDF</p>
-                </div>
-              )}
+          <div className="space-y-4">
 
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">
+                Primary Document
+              </h2>
+
+              <p className="text-sm text-slate-500">
+                Select or capture the applicant&apos;s Visa.
+              </p>
             </div>
-          ) : (
-            // --- UPLOADED FILE STATUS (SAME AS BEFORE) ---
-            <div className="space-y-6">
-              <div className="flex items-center gap-4 p-4 rounded-lg bg-slate-800/50 border border-slate-700 relative overflow-hidden">
-                <div className="w-16 h-16 bg-slate-700 rounded-md flex items-center justify-center flex-shrink-0">
-                  <FileIcon className="w-8 h-8 text-slate-400" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <h4 className="text-sm font-medium text-slate-200 truncate">
-                    {selectedFile?.name}
-                  </h4>
-                  <p className="text-xs text-slate-500">
-                    {selectedFile && `${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB`}
+
+            <div className="rounded-xl border border-cyan-200 bg-cyan-50/40 p-5">
+
+              <div className="mb-5 flex items-center justify-between">
+
+                <div>
+                  <p className="text-xs uppercase tracking-wider text-slate-500">
+                    Document Type
+                  </p>
+
+                  <p className="text-lg font-semibold text-cyan-600">
+                    Visa
                   </p>
                 </div>
+
+                {primaryFile && (
+                  <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+                )}
+
               </div>
-              
-              {/* Progress UI... */}
-              {status === 'scanning' && (
-                <div className="space-y-4 p-6 border border-cyan-900/50 bg-cyan-950/20 rounded-lg">
-                  <div className="flex justify-between text-sm font-medium">
-                    <span className="text-cyan-400 flex items-center gap-2">
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      Live AI Analysis in Progress...
-                    </span>
-                    <span className="text-slate-300">{progress}%</span>
+
+              {/* VISA CAMERA */}
+
+              {primaryCameraOpen ? (
+
+                <div className="relative flex flex-col items-center overflow-hidden rounded-xl border-2 border-cyan-400/60 bg-black">
+
+                  <Webcam
+                    audio={false}
+                    ref={primaryWebcamRef}
+                    screenshotFormat="image/jpeg"
+                    videoConstraints={{
+                      facingMode: "environment",
+                    }}
+                    className="h-auto max-h-[400px] w-full object-cover"
+                    onUserMediaError={(err) => {
+                      setPrimaryCameraError(
+                        getCameraError(err, "Visa")
+                      );
+
+                      setPrimaryCameraOpen(false);
+                    }}
+                  />
+
+                  <div className="absolute bottom-4 flex gap-4">
+
+                    <Button
+                      onClick={() =>
+                        setPrimaryCameraOpen(false)
+                      }
+                      variant="destructive"
+                    >
+                      Cancel
+                    </Button>
+
+                    <Button
+                      onClick={capturePrimaryPhoto}
+                      className="bg-cyan-600 text-white hover:bg-cyan-500"
+                    >
+                      <Camera className="mr-2 h-4 w-4" />
+                      Capture Visa
+                    </Button>
+
                   </div>
-                  <Progress value={progress} className="h-2" />
+
                 </div>
+
+              ) : (
+
+                <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white p-8">
+
+                  {primaryCameraError && (
+                    <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                      {primaryCameraError}
+                    </div>
+                  )}
+
+                  <input
+                    type="file"
+                    ref={primaryInputRef}
+                    onChange={handlePrimaryFileChange}
+                    className="hidden"
+                    accept="image/jpeg,image/png,application/pdf"
+                  />
+
+                  {!primaryFile ? (
+
+                    <div className="flex justify-center gap-10">
+
+                      {/* UPLOAD VISA */}
+
+                      <div
+                        className="flex cursor-pointer flex-col items-center transition-transform hover:scale-105"
+                        onClick={triggerPrimarySelect}
+                      >
+                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100">
+
+                          <UploadCloud className="h-8 w-8 text-cyan-600" />
+
+                        </div>
+
+                        <span className="text-sm font-medium text-slate-700">
+                          Upload Visa
+                        </span>
+
+                      </div>
+
+                      {/* CAPTURE VISA */}
+
+                      <div
+                        className="flex cursor-pointer flex-col items-center transition-transform hover:scale-105"
+                        onClick={() => {
+                          setPrimaryCameraError(null);
+                          setSecondaryCameraOpen(false);
+                          setPrimaryCameraOpen(true);
+                        }}
+                      >
+                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100">
+
+                          <Camera className="h-8 w-8 text-cyan-600" />
+
+                        </div>
+
+                        <span className="text-sm font-medium text-slate-700">
+                          Capture Visa
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                  ) : (
+
+                    /* VISA SELECTED */
+
+                    <div className="flex items-center gap-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+
+                      <div className="flex h-14 w-14 items-center justify-center rounded-md bg-cyan-50">
+
+                        <FileIcon className="h-7 w-7 text-cyan-600" />
+
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+
+                        <p className="truncate text-sm font-medium text-slate-800">
+                          {primaryFile.name}
+                        </p>
+
+                        <p className="text-xs text-slate-500">
+                          {(
+                            primaryFile.size /
+                            (1024 * 1024)
+                          ).toFixed(2)}{" "}
+                          MB
+                        </p>
+
+                      </div>
+
+                      <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+
+                    </div>
+
+                  )}
+
+                </div>
+
               )}
+
             </div>
+          </div>
+
+          {/* =================================================
+              SECONDARY DOCUMENT - PASSPORT
+          ================================================= */}
+
+          <div className="space-y-4">
+
+            <div>
+              <h2 className="text-lg font-semibold text-slate-900">
+                Secondary Document
+              </h2>
+
+              <p className="text-sm text-slate-500">
+                Select or capture the applicant&apos;s Passport.
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5">
+
+              <div className="mb-5 flex items-center justify-between">
+
+                <div>
+                  <p className="text-xs uppercase tracking-wider text-slate-500">
+                    Document Type
+                  </p>
+
+                  <p className="text-lg font-semibold text-cyan-600">
+                    Passport
+                  </p>
+                </div>
+
+                {secondaryFile && (
+                  <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+                )}
+
+              </div>
+
+              {/* PASSPORT CAMERA */}
+
+              {secondaryCameraOpen ? (
+
+                <div className="relative flex flex-col items-center overflow-hidden rounded-xl border-2 border-cyan-400/60 bg-black">
+
+                  <Webcam
+                    audio={false}
+                    ref={secondaryWebcamRef}
+                    screenshotFormat="image/jpeg"
+                    videoConstraints={{
+                      facingMode: "environment",
+                    }}
+                    className="h-auto max-h-[400px] w-full object-cover"
+                    onUserMediaError={(err) => {
+                      setSecondaryCameraError(
+                        getCameraError(err, "Passport")
+                      );
+
+                      setSecondaryCameraOpen(false);
+                    }}
+                  />
+
+                  <div className="absolute bottom-4 flex gap-4">
+
+                    <Button
+                      onClick={() =>
+                        setSecondaryCameraOpen(false)
+                      }
+                      variant="destructive"
+                    >
+                      Cancel
+                    </Button>
+
+                    <Button
+                      onClick={captureSecondaryPhoto}
+                      className="bg-cyan-600 text-white hover:bg-cyan-500"
+                    >
+                      <Camera className="mr-2 h-4 w-4" />
+                      Capture Passport
+                    </Button>
+
+                  </div>
+
+                </div>
+
+              ) : (
+
+                <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white p-8">
+
+                  {secondaryCameraError && (
+                    <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                      {secondaryCameraError}
+                    </div>
+                  )}
+
+                  <input
+                    type="file"
+                    ref={secondaryInputRef}
+                    onChange={handleSecondaryFileChange}
+                    className="hidden"
+                    accept="image/jpeg,image/png,application/pdf"
+                  />
+
+                  {!secondaryFile ? (
+
+                    <div className="flex justify-center gap-10">
+
+                      {/* UPLOAD PASSPORT */}
+
+                      <div
+                        className="flex cursor-pointer flex-col items-center transition-transform hover:scale-105"
+                        onClick={triggerSecondarySelect}
+                      >
+                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100">
+
+                          <UploadCloud className="h-8 w-8 text-cyan-600" />
+
+                        </div>
+
+                        <span className="text-sm font-medium text-slate-700">
+                          Upload Passport
+                        </span>
+
+                      </div>
+
+                      {/* CAPTURE PASSPORT */}
+
+                      <div
+                        className="flex cursor-pointer flex-col items-center transition-transform hover:scale-105"
+                        onClick={() => {
+                          setSecondaryCameraError(null);
+                          setPrimaryCameraOpen(false);
+                          setSecondaryCameraOpen(true);
+                        }}
+                      >
+                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100">
+
+                          <Camera className="h-8 w-8 text-cyan-600" />
+
+                        </div>
+
+                        <span className="text-sm font-medium text-slate-700">
+                          Capture Passport
+                        </span>
+
+                      </div>
+
+                    </div>
+
+                  ) : (
+
+                    /* PASSPORT SELECTED */
+
+                    <div className="flex items-center gap-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+
+                      <div className="flex h-14 w-14 items-center justify-center rounded-md bg-cyan-50">
+
+                        <FileIcon className="h-7 w-7 text-cyan-600" />
+
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+
+                        <p className="truncate text-sm font-medium text-slate-800">
+                          {secondaryFile.name}
+                        </p>
+
+                        <p className="text-xs text-slate-500">
+                          {(
+                            secondaryFile.size /
+                            (1024 * 1024)
+                          ).toFixed(2)}{" "}
+                          MB
+                        </p>
+
+                      </div>
+
+                      <CheckCircle2 className="h-5 w-5 text-emerald-500" />
+
+                    </div>
+
+                  )}
+
+                </div>
+
+              )}
+
+            </div>
+          </div>
+
+          {/* =================================================
+              AI SCREENING PROGRESS
+          ================================================= */}
+
+          {status === "scanning" && (
+
+            <div className="space-y-4 rounded-lg border border-cyan-200 bg-cyan-50/70 p-6">
+
+              <div className="flex justify-between text-sm font-medium">
+
+                <span className="flex items-center gap-2 text-cyan-600">
+
+                  <Loader2 className="h-4 w-4 animate-spin" />
+
+                  Live AI Analysis in Progress...
+
+                </span>
+
+                <span className="text-slate-700">
+                  {progress}%
+                </span>
+
+              </div>
+
+              <Progress
+                value={progress}
+                className="h-2"
+              />
+
+            </div>
+
           )}
+
         </CardContent>
-        {fileUploaded && status === 'idle' && (
-          <CardFooter className="flex justify-between border-t border-slate-800 pt-6">
-            <Button variant="ghost" onClick={handleClear}>
-              <RefreshCw className="w-4 h-4 mr-2" />
+
+        {/* =================================================
+            FOOTER
+        ================================================= */}
+
+        {status === "idle" && (
+
+          <CardFooter className="flex justify-between border-t border-slate-200 pt-6">
+
+            {/* CLEAR */}
+
+            <Button
+              variant="ghost"
+              onClick={handleClear}
+              className="text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            >
+              <RefreshCw className="mr-2 h-4 w-4" />
               Clear
             </Button>
-            <Button onClick={handleStart} className="min-w-[150px] bg-cyan-600 hover:bg-cyan-500 text-white">
-              <PlayCircle className="w-4 h-4 mr-2" />
-              Start Live Scan
+
+            {/* START SCREENING */}
+
+            <Button
+              onClick={handleStart}
+              disabled={
+                !primaryFile ||
+                !secondaryFile
+              }
+              className="min-w-[180px] bg-cyan-600 text-white hover:bg-cyan-500 disabled:opacity-40"
+            >
+              <PlayCircle className="mr-2 h-4 w-4" />
+              Upload & Screen
             </Button>
+
           </CardFooter>
+
         )}
+
       </Card>
-      {fileUploaded && <VerificationResults />}
+
+      {/* =================================================
+          VERIFICATION RESULTS
+      ================================================= */}
+
+      {primaryFile && secondaryFile && (
+        <VerificationResults />
+      )}
+
     </div>
   );
 }

@@ -20,85 +20,264 @@ export default function ScreeningHistory() {
     { id: 'DOC-10475', date: '2023-10-27 08:30', type: 'Visa', country: 'UTOPIA', score: 45, status: 'Review', analyst: 'Auto' },
   ];
 
-  const filteredHistory = mockHistory.filter(h => 
-    h.id.toLowerCase().includes(searchTerm.toLowerCase()) || 
+  const filteredHistory = mockHistory.filter(h =>
+    h.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
     h.country.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 bg-slate-50 min-h-full p-1">
+
+      {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">Screening History</h1>
-          <p className="text-slate-400">View past document analysis records.</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Screening History
+          </h1>
+
+          <p className="text-slate-500 mt-1">
+            View past document analysis records.
+          </p>
         </div>
+
         <div className="flex items-center gap-2">
+
+          {/* Search */}
           <div className="relative">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
-            <input 
-              type="text" 
-              placeholder="Search ID or Country..." 
+
+            <Search
+              className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            />
+
+            <input
+              type="text"
+              placeholder="Search ID or Country..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-9 pr-4 py-2 bg-slate-900 border border-slate-700 rounded-md text-sm text-slate-200 outline-none focus:border-cyan-500 w-64"
+              className="
+                pl-9
+                pr-4
+                py-2.5
+                bg-white
+                border
+                border-slate-200
+                rounded-lg
+                text-sm
+                text-slate-700
+                placeholder:text-slate-400
+                outline-none
+                focus:border-cyan-500
+                focus:ring-2
+                focus:ring-cyan-100
+                transition-all
+                w-64
+                shadow-sm
+              "
             />
+
           </div>
-          <Button variant="outline">
+
+          {/* Filter */}
+          <Button
+            variant="outline"
+            className="
+              bg-white
+              border-slate-200
+              text-slate-600
+              hover:bg-slate-50
+              hover:text-cyan-600
+              hover:border-cyan-200
+              shadow-sm
+            "
+          >
             <Filter className="w-4 h-4 mr-2" />
             Filter
           </Button>
+
         </div>
       </div>
 
-      <Card>
+
+      {/* History Card */}
+      <Card className="border border-slate-200 bg-white shadow-sm overflow-hidden">
+
         <CardContent className="p-0">
+
           <div className="overflow-x-auto">
+
             <table className="w-full text-sm text-left">
-              <thead className="text-xs text-slate-400 uppercase bg-slate-900/80 border-b border-slate-800">
+
+              {/* Table Header */}
+              <thead className="text-xs text-slate-500 uppercase bg-slate-50 border-b border-slate-200">
+
                 <tr>
-                  <th className="px-6 py-4 font-medium">Screening ID</th>
-                  <th className="px-6 py-4 font-medium">Date & Time</th>
-                  <th className="px-6 py-4 font-medium">Document Type</th>
-                  <th className="px-6 py-4 font-medium">Nationality</th>
-                  <th className="px-6 py-4 font-medium">Risk Score</th>
-                  <th className="px-6 py-4 font-medium">Status</th>
-                  <th className="px-6 py-4 font-medium">Analyst</th>
-                  <th className="px-6 py-4 font-medium text-right">Action</th>
+
+                  <th className="px-6 py-4 font-semibold">
+                    Screening ID
+                  </th>
+
+                  <th className="px-6 py-4 font-semibold">
+                    Date & Time
+                  </th>
+
+                  <th className="px-6 py-4 font-semibold">
+                    Document Type
+                  </th>
+
+                  <th className="px-6 py-4 font-semibold">
+                    Nationality
+                  </th>
+
+                  <th className="px-6 py-4 font-semibold">
+                    Risk Score
+                  </th>
+
+                  <th className="px-6 py-4 font-semibold">
+                    Status
+                  </th>
+
+                  <th className="px-6 py-4 font-semibold">
+                    Analyst
+                  </th>
+
+                  <th className="px-6 py-4 font-semibold text-right">
+                    Action
+                  </th>
+
                 </tr>
+
               </thead>
-              <tbody className="divide-y divide-slate-800">
+
+
+              {/* Table Body */}
+              <tbody className="divide-y divide-slate-100">
+
                 {filteredHistory.map((item, i) => (
-                  <tr key={i} className="hover:bg-slate-800/30 transition-colors">
-                    <td className="px-6 py-4 font-medium text-cyan-400 cursor-pointer hover:underline" onClick={() => navigate('/result')}>{item.id}</td>
-                    <td className="px-6 py-4 text-slate-400">{item.date}</td>
-                    <td className="px-6 py-4 text-slate-300">{item.type}</td>
-                    <td className="px-6 py-4 text-slate-400">{item.country}</td>
+
+                  <tr
+                    key={i}
+                    className="
+                      bg-white
+                      hover:bg-cyan-50/40
+                      transition-colors
+                      duration-200
+                    "
+                  >
+
+                    {/* Screening ID */}
+                    <td
+                      className="
+                        px-6
+                        py-4
+                        font-semibold
+                        text-cyan-600
+                        cursor-pointer
+                        hover:text-cyan-700
+                        hover:underline
+                      "
+                      onClick={() => navigate('/result')}
+                    >
+                      {item.id}
+                    </td>
+
+
+                    {/* Date */}
+                    <td className="px-6 py-4 text-slate-500">
+                      {item.date}
+                    </td>
+
+
+                    {/* Document Type */}
+                    <td className="px-6 py-4 text-slate-700 font-medium">
+                      {item.type}
+                    </td>
+
+
+                    {/* Country */}
+                    <td className="px-6 py-4 text-slate-500">
+                      {item.country}
+                    </td>
+
+
+                    {/* Risk Score */}
                     <td className="px-6 py-4">
-                      <span className={item.score > 70 ? 'text-red-400' : item.score > 30 ? 'text-amber-400' : 'text-emerald-400'}>
+
+                      <span
+                        className={
+                          item.score > 70
+                            ? 'text-red-600 font-semibold'
+                            : item.score > 30
+                            ? 'text-amber-600 font-semibold'
+                            : 'text-emerald-600 font-semibold'
+                        }
+                      >
                         {item.score}/100
                       </span>
+
                     </td>
+
+
+                    {/* Status */}
                     <td className="px-6 py-4">
-                      <Badge 
-                        variant={item.status === 'Verified' ? 'success' : item.status === 'Review' ? 'warning' : 'destructive'}
+
+                      <Badge
+                        variant={
+                          item.status === 'Verified'
+                            ? 'success'
+                            : item.status === 'Review'
+                            ? 'warning'
+                            : 'destructive'
+                        }
                       >
                         {item.status}
                       </Badge>
+
                     </td>
-                    <td className="px-6 py-4 text-slate-400">{item.analyst}</td>
+
+
+                    {/* Analyst */}
+                    <td className="px-6 py-4 text-slate-500">
+                      {item.analyst}
+                    </td>
+
+
+                    {/* Action */}
                     <td className="px-6 py-4 text-right">
-                      <Button variant="ghost" size="sm" onClick={() => navigate('/result')}>
+
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => navigate('/result')}
+                        className="
+                          text-slate-600
+                          hover:text-cyan-600
+                          hover:bg-cyan-50
+                        "
+                      >
+
                         <Eye className="w-4 h-4 mr-2" />
+
                         View Report
+
                       </Button>
+
                     </td>
+
                   </tr>
+
                 ))}
+
               </tbody>
+
             </table>
+
           </div>
+
         </CardContent>
+
       </Card>
+
     </div>
   );
 }
