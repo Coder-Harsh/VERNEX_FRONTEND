@@ -1,1 +1,179 @@
 @import "tailwindcss";
+
+/* =========================================================
+   AI SHIELD THEME SYSTEM
+   ========================================================= */
+
+/* Tailwind v4: make dark: utilities respond to .dark */
+@custom-variant dark (&:where(.dark, .dark *));
+@keyframes dashboardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dashboardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes dashboardScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes dashboardGlow {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(6, 182, 212, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 18px rgba(6, 182, 212, 0.18);
+  }
+}
+
+@keyframes dashboardBar {
+  from {
+    width: 0;
+  }
+}
+
+.dashboard-fade {
+  animation: dashboardFadeIn 0.6s ease-out both;
+}
+
+.dashboard-slide {
+  animation: dashboardSlideIn 0.6s ease-out both;
+}
+
+.dashboard-scale {
+  animation: dashboardScaleIn 0.5s ease-out both;
+}
+
+.dashboard-glow {
+  animation: dashboardGlow 2.5s ease-in-out infinite;
+}
+
+.dashboard-risk-bar {
+  animation: dashboardBar 1.2s ease-out both;
+}
+/* =========================================================
+   LIGHT THEME
+   ========================================================= */
+
+.ai-theme-light {
+  color-scheme: light;
+}
+
+/* Main backgrounds */
+.ai-theme-light .bg-slate-950 {
+  background-color: #f8fafc !important;
+}
+
+.ai-theme-light .bg-slate-900 {
+  background-color: #ffffff !important;
+}
+
+.ai-theme-light .bg-slate-800 {
+  background-color: #f1f5f9 !important;
+}
+
+.ai-theme-light .bg-slate-700 {
+  background-color: #e2e8f0 !important;
+}
+
+/* Text */
+.ai-theme-light .text-white {
+  color: #0f172a !important;
+}
+
+.ai-theme-light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+.ai-theme-light .text-slate-300 {
+  color: #334155 !important;
+}
+
+.ai-theme-light .text-slate-400 {
+  color: #475569 !important;
+}
+
+.ai-theme-light .text-slate-500 {
+  color: #64748b !important;
+}
+
+/* Borders */
+.ai-theme-light .border-slate-700 {
+  border-color: #cbd5e1 !important;
+}
+
+.ai-theme-light .border-slate-800 {
+  border-color: #e2e8f0 !important;
+}
+
+/* Hover backgrounds */
+.ai-theme-light .hover\:bg-slate-800:hover {
+  background-color: #e2e8f0 !important;
+}
+
+.ai-theme-light .hover\:bg-slate-700:hover {
+  background-color: #cbd5e1 !important;
+}
+
+/* Inputs */
+.ai-theme-light input,
+.ai-theme-light select,
+.ai-theme-light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.ai-theme-light input::placeholder,
+.ai-theme-light textarea::placeholder {
+  color: #94a3b8 !important;
+}
+
+/* Cards and common dark surfaces */
+.ai-theme-light .bg-slate-900\/50 {
+  background-color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.ai-theme-light .bg-slate-800\/50 {
+  background-color: rgba(241, 245, 249, 0.8) !important;
+}
+
+/* =========================================================
+   SYSTEM THEME
+   ========================================================= */
+
+@media (prefers-color-scheme: light) {
+  .ai-theme-system {
+    color-scheme: light;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .ai-theme-system {
+    color-scheme: dark;
+  }
+}

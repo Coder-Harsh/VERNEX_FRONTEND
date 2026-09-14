@@ -1,93 +1,791 @@
-import React from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/src/components/ui/card';
-import { Button } from '@/src/components/ui/button';
-import { Badge } from '@/src/components/ui/badge';
-import { ShieldCheck, Database, BellRing, Settings2, Sliders } from 'lucide-react';
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import {
+  Settings as SettingsIcon,
+  Bell,
+  Shield,
+  Camera,
+  FileText,
+  Save,
+  CheckCircle2,
+  Lock,
+  LogOut,
+  User,
+} from "lucide-react";
+
+interface SettingsData {
+  theme: string;
+  notifications: boolean;
+  screeningNotifications: boolean;
+  alertNotifications: boolean;
+  language: string;
+  recentActivity: boolean;
+  riskStatistics: boolean;
+  systemStatus: boolean;
+  preferredCamera: string;
+  ocrLanguage: string;
+  autoEnhancement: boolean;
+  automaticOCR: boolean;
+}
+
+const defaultSettings: SettingsData = {
+  theme: "Light",
+  notifications: true,
+  screeningNotifications: true,
+  alertNotifications: true,
+  language: "English",
+  recentActivity: true,
+  riskStatistics: true,
+  systemStatus: true,
+  preferredCamera: "Default Camera",
+  ocrLanguage: "English",
+  autoEnhancement: true,
+  automaticOCR: true,
+};
 
 export default function Settings() {
-  return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">System Settings</h1>
-        <p className="text-slate-400">Configure AI screening parameters and application preferences.</p>
-      </div>
+  const navigate = useNavigate();
 
-      <Card className="border-cyan-500/50 bg-cyan-950/10">
-        <CardContent className="p-6 flex items-start gap-4">
-          <ShieldCheck className="w-8 h-8 text-cyan-500 shrink-0 mt-1" />
+  const [settings, setSettings] =
+    useState<SettingsData>(defaultSettings);
+
+  const [saved, setSaved] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [passwordMessage, setPasswordMessage] = useState("");
+
+  /* =====================================================
+     APPLY THEME
+  ===================================================== */
+
+  const applyTheme = (theme: string) => {
+    const root = document.documentElement;
+
+    root.classList.remove(
+      "dark",
+      "ai-theme-light",
+      "ai-theme-system"
+    );
+
+    if (theme === "Dark") {
+      root.classList.add("dark");
+    } else {
+      // Light is the default AI SHIELD appearance
+      root.classList.add("ai-theme-light");
+    }
+  };
+
+  /* =====================================================
+     LOAD SAVED SETTINGS
+  ===================================================== */
+
+  useEffect(() => {
+    const stored = localStorage.getItem("aiShieldSettings");
+
+    if (!stored) {
+      applyTheme("Light");
+      return;
+    }
+
+    try {
+      const parsed = JSON.parse(stored);
+
+      const merged: SettingsData = {
+        ...defaultSettings,
+        ...parsed,
+      };
+
+      setSettings(merged);
+      applyTheme(merged.theme);
+    } catch (error) {
+      console.error("Unable to load settings:", error);
+
+      setSettings(defaultSettings);
+      applyTheme("Light");
+    }
+  }, []);
+
+  /* =====================================================
+     UPDATE SETTING
+  ===================================================== */
+
+  const updateSetting = <K extends keyof SettingsData>(
+    key: K,
+    value: SettingsData[K]
+  ) => {
+    setSettings((previous) => ({
+      ...previous,
+      [key]: value,
+    }));
+
+    if (key === "theme") {
+      applyTheme(value as string);
+    }
+
+    // Notify the rest of the application
+    window.dispatchEvent(
+      new CustomEvent("aiShieldSettingsChange", {
+        detail: {
+          key,
+          value,
+        },
+      })
+    );
+  };
+
+  /* =====================================================
+     SAVE SETTINGS
+  ===================================================== */
+
+  const saveChanges = () => {
+    localStorage.setItem(
+      "aiShieldSettings",
+      JSON.stringify(settings)
+    );
+
+    applyTheme(settings.theme);
+
+    // Tell other pages that settings changed
+    window.dispatchEvent(
+      new Event("aiShieldThemeChange")
+    );
+
+    window.dispatchEvent(
+      new CustomEvent("aiShieldLanguageChange", {
+        detail: settings.language,
+      })
+    );
+
+    setSaved(true);
+
+    setTimeout(() => {
+      setSaved(false);
+    }, 2500);
+  };
+
+  /* =====================================================
+     PASSWORD UPDATE
+  ===================================================== */
+
+  const updatePassword = () => {
+    setPasswordMessage("");
+
+    if (
+      !currentPassword ||
+      !newPassword ||
+      !confirmPassword
+    ) {
+      setPasswordMessage(
+        "Please fill in all password fields."
+      );
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      setPasswordMessage(
+        "New password must contain at least 6 characters."
+      );
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      setPasswordMessage(
+        "New passwords do not match."
+      );
+      return;
+    }
+
+    const savedPassword =
+      localStorage.getItem("aiShieldPassword") ||
+      "admin123";
+
+    if (currentPassword !== savedPassword) {
+      setPasswordMessage(
+        "Current password is incorrect."
+      );
+      return;
+    }
+
+    localStorage.setItem(
+      "aiShieldPassword",
+      newPassword
+    );
+
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+
+    setPasswordMessage(
+      "Password updated successfully."
+    );
+  };
+
+  /* =====================================================
+     LOGOUT
+  ===================================================== */
+
+  const handleLogout = () => {
+    localStorage.removeItem("aiShieldLoggedIn");
+    navigate("/login");
+  };
+
+  return (
+    <div className="min-h-full bg-slate-50 text-slate-900">
+
+      {/* =================================================
+          PAGE HEADER
+      ================================================= */}
+
+      <div className="mb-8">
+        <div className="flex items-center gap-3">
+
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 border border-cyan-100">
+            <SettingsIcon
+              size={22}
+              className="text-cyan-600"
+            />
+          </div>
+
           <div>
-            <div className="flex items-center gap-3 mb-2">
-              <h3 className="text-lg font-semibold text-cyan-100">DEMO MODE</h3>
-              <Badge variant="success">Enabled</Badge>
-            </div>
-            <p className="text-sm text-cyan-200/70 leading-relaxed">
-              Demo mode uses simulated data and does not connect to real government or law-enforcement databases. 
-              All analysis results, risk scores, and biometric comparisons are generated locally for demonstration purposes.
+            <h1 className="text-2xl font-bold text-slate-900">
+              Settings
+            </h1>
+
+            <p className="mt-1 text-sm text-slate-500">
+              Configure AI SHIELD system preferences
             </p>
           </div>
-        </CardContent>
-      </Card>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Sliders className="w-5 h-5 text-slate-400" /> AI Analysis Settings</CardTitle>
-            <CardDescription>Adjust sensitivity thresholds for simulated engines.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <label className="text-sm font-medium text-slate-300">OCR Confidence Threshold</label>
-                <span className="text-sm text-slate-500">85%</span>
-              </div>
-              <input type="range" min="50" max="99" defaultValue="85" className="w-full accent-cyan-500" />
-            </div>
-            
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <label className="text-sm font-medium text-slate-300">Face Match Strictness</label>
-                <span className="text-sm text-slate-500">High</span>
-              </div>
-              <input type="range" min="1" max="3" defaultValue="3" className="w-full accent-cyan-500" />
-            </div>
-
-            <div className="space-y-3">
-              <div className="flex justify-between items-center">
-                <label className="text-sm font-medium text-slate-300">Anomaly Detection Sensitivity</label>
-                <span className="text-sm text-slate-500">Medium</span>
-              </div>
-              <input type="range" min="1" max="3" defaultValue="2" className="w-full accent-cyan-500" />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Database className="w-5 h-5 text-slate-400" /> Data Management (Simulated)</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="flex items-center justify-between p-3 border border-slate-800 rounded-md bg-slate-900/50">
-              <div>
-                <div className="text-sm font-medium text-slate-200">Data Retention</div>
-                <div className="text-xs text-slate-500">Auto-delete records after demo session</div>
-              </div>
-              <div className="w-10 h-6 bg-cyan-600 rounded-full relative cursor-pointer">
-                <div className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div>
-              </div>
-            </div>
-            <div className="flex items-center justify-between p-3 border border-slate-800 rounded-md bg-slate-900/50">
-              <div>
-                <div className="text-sm font-medium text-slate-200">Log Activity</div>
-                <div className="text-xs text-slate-500">Maintain detailed audit trail</div>
-              </div>
-              <div className="w-10 h-6 bg-cyan-600 rounded-full relative cursor-pointer">
-                <div className="absolute right-1 top-1 w-4 h-4 bg-white rounded-full"></div>
-              </div>
-            </div>
-            <Button variant="destructive" className="w-full mt-4">Clear All Demo Data</Button>
-          </CardContent>
-        </Card>
+        </div>
       </div>
+
+      {/* =================================================
+          APPEARANCE
+      ================================================= */}
+
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <div className="mb-6 flex items-center gap-3">
+
+          <div className="rounded-lg bg-cyan-50 p-2">
+            <SettingsIcon
+              size={18}
+              className="text-cyan-600"
+            />
+          </div>
+
+          <div>
+            <h2 className="font-semibold text-slate-900">
+              Appearance
+            </h2>
+
+            <p className="text-xs text-slate-500">
+              Customize the application appearance
+            </p>
+          </div>
+
+        </div>
+
+        <div className="max-w-md">
+
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            Theme
+          </label>
+
+          <select
+            value={settings.theme}
+            onChange={(e) =>
+              updateSetting(
+                "theme",
+                e.target.value
+              )
+            }
+            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+          >
+            <option value="Light">
+              Light
+            </option>
+
+            <option value="Dark">
+              Dark
+            </option>
+          </select>
+
+          <p className="mt-2 text-xs text-slate-500">
+            Light mode is recommended for the AI SHIELD dashboard.
+          </p>
+
+        </div>
+      </section>
+
+      {/* =================================================
+          NOTIFICATIONS
+      ================================================= */}
+
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <div className="mb-6 flex items-center gap-3">
+
+          <div className="rounded-lg bg-cyan-50 p-2">
+            <Bell
+              size={18}
+              className="text-cyan-600"
+            />
+          </div>
+
+          <div>
+            <h2 className="font-semibold text-slate-900">
+              Notifications
+            </h2>
+
+            <p className="text-xs text-slate-500">
+              Manage system notifications
+            </p>
+          </div>
+
+        </div>
+
+        <div className="space-y-5">
+
+          <ToggleRow
+            title="Enable Notifications"
+            description="Allow AI SHIELD to display notifications"
+            enabled={settings.notifications}
+            onChange={(value) =>
+              updateSetting(
+                "notifications",
+                value
+              )
+            }
+          />
+
+          <ToggleRow
+            title="Screening Notifications"
+            description="Receive notifications when screening is completed"
+            enabled={settings.screeningNotifications}
+            onChange={(value) =>
+              updateSetting(
+                "screeningNotifications",
+                value
+              )
+            }
+          />
+
+          <ToggleRow
+            title="Alert Notifications"
+            description="Receive notifications for high-risk results"
+            enabled={settings.alertNotifications}
+            onChange={(value) =>
+              updateSetting(
+                "alertNotifications",
+                value
+              )
+            }
+          />
+
+        </div>
+      </section>
+
+      {/* =================================================
+          SCREENING PREFERENCES
+      ================================================= */}
+
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <div className="mb-6 flex items-center gap-3">
+
+          <div className="rounded-lg bg-cyan-50 p-2">
+            <Shield
+              size={18}
+              className="text-cyan-600"
+            />
+          </div>
+
+          <div>
+            <h2 className="font-semibold text-slate-900">
+              Screening Preferences
+            </h2>
+
+            <p className="text-xs text-slate-500">
+              Configure document screening behavior
+            </p>
+          </div>
+
+        </div>
+
+        <div className="space-y-5">
+
+          <ToggleRow
+            title="Automatic OCR"
+            description="Automatically extract text from uploaded documents"
+            enabled={settings.automaticOCR}
+            onChange={(value) =>
+              updateSetting(
+                "automaticOCR",
+                value
+              )
+            }
+          />
+
+          <ToggleRow
+            title="Automatic Image Enhancement"
+            description="Enhance document images before analysis"
+            enabled={settings.autoEnhancement}
+            onChange={(value) =>
+              updateSetting(
+                "autoEnhancement",
+                value
+              )
+            }
+          />
+
+          <ToggleRow
+            title="Recent Activity"
+            description="Show recent screening activity on the dashboard"
+            enabled={settings.recentActivity}
+            onChange={(value) =>
+              updateSetting(
+                "recentActivity",
+                value
+              )
+            }
+          />
+
+          <ToggleRow
+            title="Risk Statistics"
+            description="Display risk statistics on the dashboard"
+            enabled={settings.riskStatistics}
+            onChange={(value) =>
+              updateSetting(
+                "riskStatistics",
+                value
+              )
+            }
+          />
+
+          <ToggleRow
+            title="System Status"
+            description="Display system health information"
+            enabled={settings.systemStatus}
+            onChange={(value) =>
+              updateSetting(
+                "systemStatus",
+                value
+              )
+            }
+          />
+
+        </div>
+      </section>
+
+      {/* =================================================
+          CAMERA & OCR
+      ================================================= */}
+
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <div className="mb-6 flex items-center gap-3">
+
+          <div className="rounded-lg bg-cyan-50 p-2">
+            <Camera
+              size={18}
+              className="text-cyan-600"
+            />
+          </div>
+
+          <div>
+            <h2 className="font-semibold text-slate-900">
+              Camera & OCR
+            </h2>
+
+            <p className="text-xs text-slate-500">
+              Configure camera and OCR preferences
+            </p>
+          </div>
+
+        </div>
+
+        <div className="grid gap-5 md:grid-cols-2">
+
+          {/* CAMERA */}
+
+          <div>
+
+            <label className="mb-2 block text-sm font-medium text-slate-700">
+              Preferred Camera
+            </label>
+
+            <select
+              value={settings.preferredCamera}
+              onChange={(e) =>
+                updateSetting(
+                  "preferredCamera",
+                  e.target.value
+                )
+              }
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+            >
+              <option value="Default Camera">
+                Default Camera
+              </option>
+
+              <option value="Integrated Camera">
+                Integrated Camera
+              </option>
+
+              <option value="External Camera">
+                External Camera
+              </option>
+            </select>
+
+          </div>
+
+          {/* OCR */}
+
+          <div>
+
+            <label className="mb-2 block text-sm font-medium text-slate-700">
+              OCR Language
+            </label>
+
+            <select
+              value={settings.ocrLanguage}
+              onChange={(e) =>
+                updateSetting(
+                  "ocrLanguage",
+                  e.target.value
+                )
+              }
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+            >
+              <option value="English">
+                English
+              </option>
+
+              <option value="Hindi">
+                Hindi
+              </option>
+
+              <option value="English + Hindi">
+                English + Hindi
+              </option>
+            </select>
+
+          </div>
+
+        </div>
+      </section>
+
+      {/* =================================================
+          LANGUAGE
+      ================================================= */}
+
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <div className="mb-6 flex items-center gap-3">
+
+          <div className="rounded-lg bg-cyan-50 p-2">
+            <FileText
+              size={18}
+              className="text-cyan-600"
+            />
+          </div>
+
+          <div>
+            <h2 className="font-semibold text-slate-900">
+              Language
+            </h2>
+
+            <p className="text-xs text-slate-500">
+              Choose the application language
+            </p>
+          </div>
+
+        </div>
+
+        <div className="max-w-md">
+
+          <label className="mb-2 block text-sm font-medium text-slate-700">
+            Application Language
+          </label>
+
+          <select
+            value={settings.language}
+            onChange={(e) =>
+              updateSetting(
+                "language",
+                e.target.value
+              )
+            }
+            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+          >
+            <option value="English">
+              English
+            </option>
+
+            <option value="Hindi">
+              Hindi
+            </option>
+          </select>
+
+          <p className="mt-2 text-xs text-slate-500">
+            The selected language is saved for the AI SHIELD application.
+          </p>
+
+        </div>
+      </section>
+
+      {/* =================================================
+          SECURITY
+      ================================================= */}
+
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+
+        <div className="mb-6 flex items-center gap-3">
+
+          <div className="rounded-lg bg-cyan-50 p-2">
+            <Lock
+              size={18}
+              className="text-cyan-600"
+            />
+          </div>
+
+          <div>
+            <h2 className="font-semibold text-slate-900">
+              Security
+            </h2>
+
+            <p className="text-xs text-slate-500">
+              Manage account security
+            </p>
+          </div>
+
+        </div>
+
+        {/* PASSWORD */}
+
+       
+        {/* SESSION */}
+
+        <div className="mt-6 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-100">
+            <User
+              size={18}
+              className="text-cyan-600"
+            />
+          </div>
+
+          <div>
+            <p className="text-sm font-semibold text-slate-900">
+              Screening Officer One
+            </p>
+
+            <p className="text-xs text-slate-500">
+              Current active session
+            </p>
+          </div>
+
+          <div className="ml-auto flex items-center gap-2 text-xs font-medium text-emerald-600">
+            <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            Active
+          </div>
+
+        </div>
+      </section>
+
+      {/* =================================================
+          ACTION BUTTONS
+      ================================================= */}
+
+      <div className="mb-8 flex flex-wrap items-center gap-3">
+
+        {/* SAVE */}
+
+        <button
+          onClick={saveChanges}
+          className="flex items-center gap-2 rounded-lg bg-cyan-500 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-cyan-600"
+        >
+
+          {saved ? (
+            <CheckCircle2 size={18} />
+          ) : (
+            <Save size={18} />
+          )}
+
+          {saved
+            ? "SAVED"
+            : "SAVE CHANGES"}
+
+        </button>
+
+        {/* LOGOUT */}
+
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-6 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-100"
+        >
+          <LogOut size={18} />
+          LOGOUT
+        </button>
+
+      </div>
+
+    </div>
+  );
+}
+
+/* =====================================================
+   TOGGLE COMPONENT
+===================================================== */
+
+function ToggleRow({
+  title,
+  description,
+  enabled,
+  onChange,
+}: {
+  title: string;
+  description: string;
+  enabled: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  return (
+    <div className="flex items-center justify-between gap-5 border-b border-slate-100 pb-4 last:border-0">
+
+      <div>
+        <p className="text-sm font-medium text-slate-800">
+          {title}
+        </p>
+
+        <p className="mt-1 text-xs text-slate-500">
+          {description}
+        </p>
+      </div>
+
+      <button
+        type="button"
+        aria-label={`Toggle ${title}`}
+        onClick={() => onChange(!enabled)}
+        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+          enabled
+            ? "bg-cyan-500"
+            : "bg-slate-300"
+        }`}
+      >
+
+        <span
+          className={`absolute top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform ${
+            enabled
+              ? "translate-x-6"
+              : "translate-x-1"
+          }`}
+        />
+
+      </button>
+
     </div>
   );
 }

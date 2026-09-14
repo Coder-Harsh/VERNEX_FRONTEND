@@ -41,15 +41,15 @@ export default function Alerts() {
   ];
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
+    <div className="space-y-6 max-w-4xl mx-auto bg-slate-50 min-h-screen p-6 -m-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">Alert Center</h1>
-        <p className="text-slate-400">System notifications and high-priority review requests.</p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Alert Center</h1>
+        <p className="text-slate-500">System notifications and high-priority review requests.</p>
       </div>
 
       <div className="space-y-4">
         {alerts.map(alert => (
-          <Card key={alert.id} className="border-l-4 overflow-hidden bg-slate-900 border-t-slate-800 border-r-slate-800 border-b-slate-800" style={{
+          <Card key={alert.id} className="border-l-4 overflow-hidden bg-white border-t-slate-200 border-r-slate-200 border-b-slate-200 shadow-sm" style={{
             borderLeftColor: alert.type === 'Critical' ? '#ef4444' : 
                              alert.type === 'High' ? '#f97316' : 
                              alert.type === 'Medium' ? '#f59e0b' : '#3b82f6'
@@ -58,15 +58,15 @@ export default function Alerts() {
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div className="flex items-start gap-4">
                   <div className={`p-2 rounded-full mt-1 ${
-                    alert.type === 'Critical' ? 'bg-red-500/10 text-red-500' :
-                    alert.type === 'High' ? 'bg-orange-500/10 text-orange-500' :
-                    alert.type === 'Medium' ? 'bg-amber-500/10 text-amber-500' : 'bg-cyan-500/10 text-cyan-500'
+                    alert.type === 'Critical' ? 'bg-red-50 text-red-600' :
+                    alert.type === 'High' ? 'bg-orange-50 text-orange-600' :
+                    alert.type === 'Medium' ? 'bg-amber-50 text-amber-600' : 'bg-cyan-50 text-cyan-600'
                   }`}>
                     {alert.type === 'Critical' || alert.type === 'High' ? <ShieldAlert className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />}
                   </div>
                   <div>
                     <div className="flex items-center gap-2 mb-1">
-                      <h3 className="font-semibold text-slate-200">{alert.title}</h3>
+                      <h3 className="font-semibold text-slate-800">{alert.title}</h3>
                       <Badge variant={
                         alert.type === 'Critical' ? 'destructive' : 
                         alert.type === 'High' ? 'destructive' : 
@@ -75,17 +75,17 @@ export default function Alerts() {
                         {alert.type}
                       </Badge>
                     </div>
-                    <p className="text-sm text-slate-400 mb-2">{alert.desc}</p>
-                    <div className="flex items-center gap-4 text-xs text-slate-500">
+                    <p className="text-sm text-slate-500 mb-2">{alert.desc}</p>
+                    <div className="flex items-center gap-4 text-xs text-slate-400">
                       <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {alert.time}</span>
-                      <span>Ref: <span className="text-slate-300 font-mono">{alert.docId}</span></span>
+                      <span>Ref: <span className="text-slate-600 font-mono">{alert.docId}</span></span>
                     </div>
                   </div>
                 </div>
                 
                 <div className="flex sm:flex-col gap-2 shrink-0">
                   <Button size="sm" variant="outline" className="w-full justify-start">View Details</Button>
-                  <Button size="sm" variant="ghost" className="w-full justify-start text-slate-400 hover:text-emerald-400">
+                  <Button size="sm" variant="ghost" className="w-full justify-start text-slate-500 hover:text-emerald-600">
                     <CheckCircle2 className="w-4 h-4 mr-2" />
                     Mark Reviewed
                   </Button>

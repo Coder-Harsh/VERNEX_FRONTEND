@@ -90,7 +90,7 @@ export default function VerificationResults() {
 
         {/* 1. Face Matching */}
         <div className="bg-[#0f172a] p-4 rounded-lg border border-slate-700/50 hover:border-slate-500 transition-colors">
-          <p className="text-sm text-slate-400 mb-1 uppercase tracking-wider text-xs">Face Matching</p>
+          <p className="text-xs text-slate-400 mb-1 uppercase tracking-wider">Face Matching</p>
           <div className="flex justify-between items-end">
             <span className={`text-2xl font-bold ${!faceDetected || faceMatchPass === false ? 'text-red-400' : 'text-white'}`}>
               {isUnverified ? 'N/A'
@@ -116,7 +116,7 @@ export default function VerificationResults() {
 
         {/* 2. Document Authenticity */}
         <div className="bg-[#0f172a] p-4 rounded-lg border border-slate-700/50 hover:border-slate-500 transition-colors">
-          <p className="text-sm text-slate-400 mb-1 uppercase tracking-wider text-xs">Doc Authenticity</p>
+          <p className="text-xs text-slate-400 mb-1 uppercase tracking-wider">Doc Authenticity</p>
           <div className="flex justify-between items-end mt-2">
             <span className="text-lg font-bold text-white">OCR Consistency</span>
             {isUnverified ? (
@@ -131,7 +131,7 @@ export default function VerificationResults() {
 
         {/* 3. Forgery Detection */}
         <div className="bg-[#0f172a] p-4 rounded-lg border border-slate-700/50 hover:border-slate-500 transition-colors">
-          <p className="text-sm text-slate-400 mb-1 uppercase tracking-wider text-xs">Forgery Detection</p>
+          <p className="text-xs text-slate-400 mb-1 uppercase tracking-wider">Forgery Detection</p>
           <div className="flex justify-between items-end mt-2">
             <span className="text-lg font-bold text-white">Photo Tampering</span>
             {isUnverified ? (
@@ -148,7 +148,7 @@ export default function VerificationResults() {
             lookup at all, so saying "Not Found" implies a check that never
             ran. Say so honestly instead of implying a clean result. */}
         <div className="bg-[#0f172a] p-4 rounded-lg border border-slate-700/50 hover:border-slate-500 transition-colors">
-          <p className="text-sm text-slate-400 mb-1 uppercase tracking-wider text-xs">Global Database</p>
+          <p className="text-xs text-slate-400 mb-1 uppercase tracking-wider">Global Database</p>
           <div className="flex justify-between items-end mt-2">
             <span className="text-lg font-bold text-white">Blacklist Lookup</span>
             <span className="text-sm text-slate-400 font-medium bg-slate-600/30 px-2 py-0.5 rounded">Not Implemented</span>

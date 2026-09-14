@@ -1,172 +1,677 @@
-import React, { useEffect, useState } from 'react';
-import { useScreening } from '@/src/context/ScreeningContext';
-import { ShieldCheck, ShieldAlert, AlertOctagon, Activity, CheckCircle2, XCircle, AlertTriangle, Fingerprint } from 'lucide-react';
+import { useEffect, useState } from "react";
+import { useScreening } from "@/src/context/ScreeningContext";
+import {
+  ShieldCheck,
+  ShieldAlert,
+  AlertOctagon,
+  Activity,
+  CheckCircle2,
+  XCircle,
+  AlertTriangle,
+  Fingerprint,
+  Clock3,
+  Save,
+  MessageSquareText,
+} from "lucide-react";
+
+type Decision = "APPROVED" | "MANUAL REVIEW" | "REJECTED" | null;
 
 export default function RiskAssessment() {
   const { document, status } = useScreening();
+
   const [animatedScore, setAnimatedScore] = useState(0);
+  const [decision, setDecision] = useState<Decision>(null);
+  const [remarks, setRemarks] = useState("");
+  const [saved, setSaved] = useState(false);
 
-  // Backend se data nikalna
+  /*
+   * BACKEND DATA
+   */
   const backendData = document?.fullBackendData || {};
-  const riskScore = backendData.risk_score ?? 0;
-  const riskLevel = backendData.risk_level ?? 'Low';
-  const reasons = backendData.reasons ?? [];
 
-  // Smooth animation for the score gauge
+  const rawRiskScore = Number(backendData.risk_score ?? 0);
+
+  const riskScore = Math.min(
+    100,
+    Math.max(0, Math.round(rawRiskScore))
+  );
+
+  const backendRiskLevel = String(
+    backendData.risk_level ?? ""
+  ).toLowerCase();
+
+  let riskLevel: "Low" | "Medium" | "High";
+
+  if (backendRiskLevel === "high") {
+    riskLevel = "High";
+  } else if (backendRiskLevel === "medium") {
+    riskLevel = "Medium";
+  } else if (backendRiskLevel === "low") {
+    riskLevel = "Low";
+  } else if (riskScore >= 70) {
+    riskLevel = "High";
+  } else if (riskScore >= 35) {
+    riskLevel = "Medium";
+  } else {
+    riskLevel = "Low";
+  }
+
+  const reasons: string[] = Array.isArray(backendData.reasons)
+    ? backendData.reasons
+    : [];
+
+  /*
+   * SCORE ANIMATION
+   */
   useEffect(() => {
-    if (status === 'complete' && document) {
-      setTimeout(() => setAnimatedScore(riskScore), 300);
+    let timer: ReturnType<typeof setTimeout>;
+
+    if (status === "complete" && document) {
+      setAnimatedScore(0);
+
+      timer = setTimeout(() => {
+        setAnimatedScore(riskScore);
+      }, 200);
     } else {
       setAnimatedScore(0);
+      setDecision(null);
+      setRemarks("");
+      setSaved(false);
     }
+
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [status, document, riskScore]);
 
-  // Standby State
-  if (status === 'idle' || !document) {
+  /*
+   * STANDBY
+   */
+  if (status === "idle" || !document) {
     return (
-      <div className="flex flex-col items-center justify-center h-[60vh] text-slate-500">
-        <Activity className="w-16 h-16 mb-4 opacity-50" />
-        <h2 className="text-xl font-semibold">Risk Engine Standby</h2>
-        <p className="text-sm">Process a document to generate a threat assessment.</p>
+      <div className="min-h-[70vh] flex items-center justify-center bg-slate-50">
+        <div className="text-center">
+          <div className="w-20 h-20 mx-auto mb-5 rounded-full bg-cyan-50 border border-cyan-100 flex items-center justify-center">
+            <Activity className="w-10 h-10 text-cyan-600" />
+          </div>
+
+          <h2 className="text-xl font-bold text-slate-800">
+            Risk Engine Standby
+          </h2>
+
+          <p className="text-sm text-slate-500 mt-2 max-w-md">
+            Process a document from Document Screening to generate
+            an AI threat assessment.
+          </p>
+        </div>
       </div>
     );
   }
 
-  // Dynamic Colors based on Risk Level
-  let themeColor = 'text-emerald-400';
-  let bgColor = 'bg-emerald-500/10';
-  let borderColor = 'border-emerald-500/30';
-  let strokeColor = '#34d399'; // emerald-400
+  /*
+   * SCANNING
+   */
+  if (status === "scanning") {
+    return (
+      <div className="min-h-[70vh] flex items-center justify-center bg-slate-50">
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-10 text-center max-w-md">
+          <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-cyan-50 flex items-center justify-center">
+            <Activity className="w-8 h-8 text-cyan-600 animate-pulse" />
+          </div>
+
+          <h2 className="text-xl font-bold text-slate-800">
+            Risk Engine Processing
+          </h2>
+
+          <p className="text-sm text-slate-500 mt-2">
+            AI SHIELD is analyzing the submitted documents and
+            calculating the final risk score.
+          </p>
+
+          <div className="mt-6 h-2 bg-slate-100 rounded-full overflow-hidden">
+            <div className="h-full w-2/3 bg-cyan-500 rounded-full animate-pulse" />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  /*
+   * RISK COLORS
+   */
+  let themeColor = "text-emerald-600";
+  let bgColor = "bg-emerald-50";
+  let borderColor = "border-emerald-200";
+  let ringColor = "#10b981";
   let StatusIcon = ShieldCheck;
 
-  if (riskLevel === 'Medium') {
-    themeColor = 'text-amber-500';
-    bgColor = 'bg-amber-500/10';
-    borderColor = 'border-amber-500/30';
-    strokeColor = '#f59e0b'; // amber-500
+  if (riskLevel === "Medium") {
+    themeColor = "text-amber-600";
+    bgColor = "bg-amber-50";
+    borderColor = "border-amber-200";
+    ringColor = "#f59e0b";
     StatusIcon = AlertTriangle;
-  } else if (riskLevel === 'High') {
-    themeColor = 'text-red-500';
-    bgColor = 'bg-red-500/10';
-    borderColor = 'border-red-500/30';
-    strokeColor = '#ef4444'; // red-500
+  }
+
+  if (riskLevel === "High") {
+    themeColor = "text-red-600";
+    bgColor = "bg-red-50";
+    borderColor = "border-red-200";
+    ringColor = "#ef4444";
     StatusIcon = AlertOctagon;
   }
 
-  // Circular Math
-  const radius = 60;
+  /*
+   * SVG GAUGE
+   */
+  const radius = 72;
   const circumference = 2 * Math.PI * radius;
-  const strokeDashoffset = circumference - (circumference * animatedScore) / 100;
+
+  const strokeDashoffset =
+    circumference -
+    (circumference * animatedScore) / 100;
+
+  /*
+   * SELECT DECISION
+   */
+  const selectDecision = (newDecision: Decision) => {
+    setDecision(newDecision);
+    setSaved(false);
+  };
+
+  /*
+   * SAVE DECISION + REMARKS
+   */
+  const saveDecision = () => {
+    if (!decision) {
+      alert("Please select Approve, Manual Review, or Reject.");
+      return;
+    }
+
+    if (!remarks.trim()) {
+      alert("Please enter officer remarks before saving the decision.");
+      return;
+    }
+
+    const decisionData = {
+      decision,
+      remarks: remarks.trim(),
+      riskScore,
+      riskLevel,
+      documentId: document.id,
+      timestamp: new Date().toISOString(),
+    };
+
+    try {
+      localStorage.setItem(
+        "aiShieldScreeningDecision",
+        JSON.stringify(decisionData)
+      );
+
+      setSaved(true);
+    } catch (error) {
+      console.error("Unable to save officer decision:", error);
+      alert("Unable to save the decision.");
+    }
+  };
+
+  /*
+   * REASON STYLING
+   */
+  const getReasonStyle = (reason: string) => {
+    const positive =
+      reason.includes("✅") ||
+      reason.toLowerCase().includes("match") ||
+      reason.toLowerCase().includes("valid") ||
+      reason.toLowerCase().includes("passed");
+
+    const negative =
+      reason.includes("🚨") ||
+      reason.includes("⚠️") ||
+      reason.toLowerCase().includes("mismatch") ||
+      reason.toLowerCase().includes("tamper") ||
+      reason.toLowerCase().includes("fake") ||
+      reason.toLowerCase().includes("invalid") ||
+      reason.toLowerCase().includes("risk");
+
+    if (positive) {
+      return {
+        container: "bg-emerald-50 border-emerald-200",
+        text: "text-emerald-700",
+        icon: (
+          <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+        ),
+      };
+    }
+
+    if (negative) {
+      return {
+        container: "bg-red-50 border-red-200",
+        text: "text-red-700",
+        icon: (
+          <XCircle className="w-5 h-5 text-red-600" />
+        ),
+      };
+    }
+
+    return {
+      container: "bg-slate-50 border-slate-200",
+      text: "text-slate-700",
+      icon: (
+        <Fingerprint className="w-5 h-5 text-slate-500" />
+      ),
+    };
+  };
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 animate-in fade-in duration-500">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-white">AI Risk Assessment</h1>
-        <p className="text-slate-400 text-sm mt-1">Final confidence score and threat level calculation based on multi-layered analysis.</p>
-      </div>
+    <div className="min-h-screen bg-slate-50 px-4 py-6">
+      <div className="max-w-6xl mx-auto space-y-6">
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        
-        {/* LEFT COLUMN: The Big Gauge (Col span 5) */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="bg-[#0f172a] border border-slate-700/50 rounded-xl p-8 shadow-lg flex flex-col items-center justify-center h-[400px] relative overflow-hidden">
-            
-            {/* Background Radar Effect */}
-            <div className={`absolute inset-0 opacity-20 ${bgColor} animate-[pulse_4s_ease-in-out_infinite]`}></div>
-            
-            <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-8 z-10">Overall Risk Score</h3>
-            
-            {/* Custom SVG Circular Progress */}
-            <div className="relative flex items-center justify-center z-10">
-              <svg className="transform -rotate-90 w-48 h-48">
-                {/* Background Track */}
-                <circle cx="96" cy="96" r={radius} stroke="currentColor" strokeWidth="12" fill="transparent" className="text-slate-800" />
-                {/* Animated Score Bar */}
-                <circle 
-                  cx="96" cy="96" r={radius} 
-                  stroke={strokeColor} 
-                  strokeWidth="12" 
-                  fill="transparent" 
-                  strokeDasharray={circumference} 
-                  strokeDashoffset={strokeDashoffset} 
-                  strokeLinecap="round"
-                  className="transition-all duration-1000 ease-out shadow-[0_0_15px_rgba(0,0,0,0.5)]" 
-                />
-              </svg>
-              
-              {/* Center Text */}
-              <div className="absolute flex flex-col items-center justify-center">
-                <span className={`text-5xl font-black ${themeColor}`}>{animatedScore}</span>
-                <span className="text-slate-400 text-xs mt-1 uppercase tracking-widest">Out of 100</span>
+        {/* HEADER */}
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+          <div>
+            <div className="flex items-center gap-3">
+
+              <div className="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center">
+                <ShieldAlert className="w-5 h-5 text-cyan-600" />
               </div>
-            </div>
 
-            <div className={`mt-8 px-6 py-2 rounded-full border ${bgColor} ${borderColor} ${themeColor} flex items-center gap-2 z-10`}>
-              <StatusIcon className="w-5 h-5" />
-              <span className="font-bold tracking-wide uppercase">{riskLevel} RISK</span>
+              <div>
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                  AI Risk Assessment
+                </h1>
+
+                <p className="text-sm text-slate-500 mt-1">
+                  Multi-layered AI analysis and threat assessment
+                </p>
+              </div>
+
             </div>
           </div>
+
+          <div
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full border ${bgColor} ${borderColor} ${themeColor}`}
+          >
+            <StatusIcon className="w-5 h-5" />
+
+            <span className="text-sm font-bold uppercase tracking-wide">
+              {riskLevel} Risk
+            </span>
+          </div>
+
         </div>
 
-        {/* RIGHT COLUMN: Actionable Insights & Decision (Col span 7) */}
-        <div className="lg:col-span-7 flex flex-col gap-6">
-          
-          {/* Analysis Log */}
-          <div className="bg-[#0f172a] border border-slate-700/50 rounded-xl p-6 shadow-lg flex-1">
-            <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-4 flex items-center gap-2">
-              <Activity className="w-4 h-4 text-cyan-400" /> Assessment Log
-            </h3>
-            
-            <div className="space-y-3 max-h-[250px] overflow-y-auto pr-2 custom-scrollbar">
-              {reasons.length === 0 ? (
-                <p className="text-slate-500 text-sm">No specific anomalies or highlights logged.</p>
-              ) : (
-                reasons.map((reason: string, idx: number) => {
-                  // Determine icon and color based on our backend emojis
-                  let isPositive = reason.includes('✅');
-                  let isNegative = reason.includes('🚨') || reason.includes('⚠️');
-                  
-                  return (
-                    <div key={idx} className={`p-3 rounded-lg border flex items-start gap-3 transition-colors ${
-                      isPositive ? 'bg-emerald-500/5 border-emerald-500/20' : 
-                      isNegative ? 'bg-red-500/5 border-red-500/20' : 
-                      'bg-slate-800/50 border-slate-700/50'
-                    }`}>
-                      {isPositive ? (
-                        <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                      ) : isNegative ? (
-                        <XCircle className="w-5 h-5 text-red-400 shrink-0 mt-0.5" />
-                      ) : (
-                        <Fingerprint className="w-5 h-5 text-slate-400 shrink-0 mt-0.5" />
-                      )}
-                      <p className={`text-sm font-medium ${isPositive ? 'text-emerald-300' : isNegative ? 'text-red-300' : 'text-slate-300'}`}>
-                        {reason.replace(/[✅🚨⚠️]/g, '').trim()} {/* Remove emojis for clean text */}
-                      </p>
-                    </div>
-                  );
-                })
-              )}
+        {/* MAIN GRID */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+          {/* SCORE */}
+          <div className="lg:col-span-5">
+
+            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 h-full min-h-[440px] flex flex-col items-center justify-center">
+
+              <div className="text-center mb-7">
+
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                  Overall Risk Score
+                </p>
+
+                <p className="text-xs text-slate-400 mt-1">
+                  AI-generated assessment
+                </p>
+
+              </div>
+
+              <div className="relative flex items-center justify-center">
+
+                <svg
+                  width="220"
+                  height="220"
+                  viewBox="0 0 192 192"
+                  className="-rotate-90"
+                >
+
+                  <circle
+                    cx="96"
+                    cy="96"
+                    r={radius}
+                    stroke="#e2e8f0"
+                    strokeWidth="12"
+                    fill="transparent"
+                  />
+
+                  <circle
+                    cx="96"
+                    cy="96"
+                    r={radius}
+                    stroke={ringColor}
+                    strokeWidth="12"
+                    fill="transparent"
+                    strokeDasharray={circumference}
+                    strokeDashoffset={strokeDashoffset}
+                    strokeLinecap="round"
+                    className="transition-all duration-1000 ease-out"
+                  />
+
+                </svg>
+
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+
+                  <span
+                    className={`text-5xl font-black ${themeColor}`}
+                  >
+                    {animatedScore}
+                  </span>
+
+                  <span className="text-xs font-medium text-slate-400 uppercase tracking-widest mt-1">
+                    / 100
+                  </span>
+
+                </div>
+
+              </div>
+
+              <div
+                className={`mt-7 px-6 py-3 rounded-full border ${bgColor} ${borderColor} ${themeColor} flex items-center gap-2`}
+              >
+                <StatusIcon className="w-5 h-5" />
+
+                <span className="font-bold uppercase tracking-wide">
+                  {riskLevel} Risk
+                </span>
+              </div>
+
+              <p className="text-xs text-slate-500 text-center max-w-xs mt-5">
+
+                {riskLevel === "Low" &&
+                  "Low-risk assessment. The document passed the available security checks."}
+
+                {riskLevel === "Medium" &&
+                  "Medium-risk assessment. Manual officer verification is recommended."}
+
+                {riskLevel === "High" &&
+                  "High-risk assessment. The document requires immediate officer attention."}
+
+              </p>
+
             </div>
           </div>
 
-          {/* Action Buttons (Zero Data Retention Style) */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <button className="py-3 px-4 bg-emerald-600/20 hover:bg-emerald-600/40 border border-emerald-500/50 text-emerald-400 font-semibold rounded-lg transition-all flex items-center justify-center gap-2">
-              <ShieldCheck className="w-4 h-4" />
-              APPROVE
-            </button>
-            <button className="py-3 px-4 bg-amber-600/20 hover:bg-amber-600/40 border border-amber-500/50 text-amber-400 font-semibold rounded-lg transition-all flex items-center justify-center gap-2">
-              <AlertTriangle className="w-4 h-4" />
-              MANUAL REVIEW
-            </button>
-            <button className="py-3 px-4 bg-red-600/20 hover:bg-red-600/40 border border-red-500/50 text-red-400 font-semibold rounded-lg transition-all flex items-center justify-center gap-2">
-              <AlertOctagon className="w-4 h-4" />
-              REJECT
-            </button>
+          {/* ASSESSMENT LOG */}
+          <div className="lg:col-span-7">
+
+            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 h-full">
+
+              <div className="flex items-center justify-between mb-5">
+
+                <div>
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-slate-800">
+                    Assessment Log
+                  </h2>
+
+                  <p className="text-xs text-slate-500 mt-1">
+                    Evidence and signals used by the risk engine
+                  </p>
+                </div>
+
+                <div className="w-9 h-9 rounded-lg bg-cyan-50 flex items-center justify-center">
+                  <Activity className="w-5 h-5 text-cyan-600" />
+                </div>
+
+              </div>
+
+              <div className="space-y-3 max-h-[330px] overflow-y-auto pr-1">
+
+                {reasons.length === 0 ? (
+
+                  <div className="border border-dashed border-slate-300 rounded-xl p-8 text-center">
+
+                    <Fingerprint className="w-8 h-8 mx-auto text-slate-400 mb-3" />
+
+                    <p className="text-sm font-medium text-slate-600">
+                      No assessment details available
+                    </p>
+
+                    <p className="text-xs text-slate-400 mt-1">
+                      The backend did not return specific risk reasons.
+                    </p>
+
+                  </div>
+
+                ) : (
+
+                  reasons.map((reason, idx) => {
+
+                    const style = getReasonStyle(reason);
+
+                    const cleanReason = reason
+                      .replace(/[✅🚨⚠️]/g, "")
+                      .trim();
+
+                    return (
+                      <div
+                        key={`${reason}-${idx}`}
+                        className={`p-3.5 rounded-xl border flex items-start gap-3 ${style.container}`}
+                      >
+
+                        <div className="shrink-0 mt-0.5">
+                          {style.icon}
+                        </div>
+
+                        <p
+                          className={`text-sm font-medium leading-relaxed ${style.text}`}
+                        >
+                          {cleanReason}
+                        </p>
+
+                      </div>
+                    );
+                  })
+                )}
+
+              </div>
+
+              <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2">
+
+                <div className="w-2 h-2 rounded-full bg-emerald-500" />
+
+                <span className="text-xs text-slate-500">
+                  Risk assessment generated from current screening session
+                </span>
+
+              </div>
+
+            </div>
           </div>
-          <p className="text-xs text-center text-slate-500">Actions are immediately logged and session data will be permanently purged (ZDR Policy).</p>
 
         </div>
+
+        {/* =====================================================
+            OFFICER DECISION
+            ===================================================== */}
+
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+
+          <div className="flex items-center gap-3 mb-2">
+
+            <div className="w-9 h-9 rounded-lg bg-cyan-50 flex items-center justify-center">
+              <MessageSquareText className="w-5 h-5 text-cyan-600" />
+            </div>
+
+            <div>
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-800">
+                Officer Decision & Remarks
+              </h2>
+
+              <p className="text-xs text-slate-500 mt-1">
+                Record the final decision and the reason for taking that action
+              </p>
+            </div>
+
+          </div>
+
+          {/* DECISION BUTTONS */}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+
+            <button
+              onClick={() => selectDecision("APPROVED")}
+              className={`py-3.5 px-4 rounded-xl border font-semibold transition-all flex items-center justify-center gap-2 ${
+                decision === "APPROVED"
+                  ? "bg-emerald-600 text-white border-emerald-600 shadow-md"
+                  : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+              }`}
+            >
+              <ShieldCheck className="w-5 h-5" />
+              {decision === "APPROVED" ? "APPROVED" : "APPROVE"}
+            </button>
+
+            <button
+              onClick={() => selectDecision("MANUAL REVIEW")}
+              className={`py-3.5 px-4 rounded-xl border font-semibold transition-all flex items-center justify-center gap-2 ${
+                decision === "MANUAL REVIEW"
+                  ? "bg-amber-500 text-white border-amber-500 shadow-md"
+                  : "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+              }`}
+            >
+              <AlertTriangle className="w-5 h-5" />
+              {decision === "MANUAL REVIEW"
+                ? "MANUAL REVIEW SELECTED"
+                : "MANUAL REVIEW"}
+            </button>
+
+            <button
+              onClick={() => selectDecision("REJECTED")}
+              className={`py-3.5 px-4 rounded-xl border font-semibold transition-all flex items-center justify-center gap-2 ${
+                decision === "REJECTED"
+                  ? "bg-red-600 text-white border-red-600 shadow-md"
+                  : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
+              }`}
+            >
+              <AlertOctagon className="w-5 h-5" />
+              {decision === "REJECTED" ? "REJECTED" : "REJECT"}
+            </button>
+
+          </div>
+
+          {/* =================================================
+              REMARKS BOX
+              ================================================= */}
+
+          <div className="mt-6">
+
+            <label className="block text-sm font-semibold text-slate-800 mb-2">
+              Officer Remarks
+              <span className="text-red-500 ml-1">*</span>
+            </label>
+
+            <p className="text-xs text-slate-500 mb-3">
+              Explain why this document was approved, rejected, or
+              sent for manual review.
+            </p>
+
+            <textarea
+              value={remarks}
+              onChange={(e) => {
+                setRemarks(e.target.value);
+                setSaved(false);
+              }}
+              placeholder={
+                decision === "APPROVED"
+                  ? "Example: All document fields matched, no tampering detected, and verification checks passed."
+                  : decision === "MANUAL REVIEW"
+                  ? "Example: Minor mismatch detected. Additional verification is required before making a final decision."
+                  : decision === "REJECTED"
+                  ? "Example: Significant document mismatch and tampering indicators detected."
+                  : "Select a decision above, then enter the reason for your decision..."
+              }
+              rows={5}
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm placeholder:text-slate-400 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all"
+            />
+
+            <div className="flex justify-between items-center mt-2">
+
+              <span className="text-xs text-slate-400">
+                {remarks.length} characters
+              </span>
+
+              <span className="text-xs text-slate-400">
+                Required for final decision
+              </span>
+
+            </div>
+
+          </div>
+
+          {/* SAVE BUTTON */}
+
+          <div className="mt-5 flex flex-col sm:flex-row sm:items-center gap-4">
+
+            <button
+              onClick={saveDecision}
+              disabled={!decision || !remarks.trim()}
+              className={`px-6 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all ${
+                decision && remarks.trim()
+                  ? "bg-cyan-600 text-white hover:bg-cyan-700 shadow-sm"
+                  : "bg-slate-200 text-slate-400 cursor-not-allowed"
+              }`}
+            >
+              <Save className="w-4 h-4" />
+              Save Decision & Remarks
+            </button>
+
+            {saved && (
+              <div className="flex items-center gap-2 text-sm font-medium text-emerald-600">
+                <CheckCircle2 className="w-5 h-5" />
+                Decision and remarks saved successfully
+              </div>
+            )}
+
+          </div>
+
+          {/* SAVED INFORMATION */}
+
+          {saved && decision && (
+            <div className="mt-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+
+              <div className="flex items-start gap-3">
+
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 mt-0.5 shrink-0" />
+
+                <div>
+
+                  <p className="text-sm font-bold text-emerald-800">
+                    {decision}
+                  </p>
+
+                  <p className="text-sm text-emerald-700 mt-1">
+                    {remarks}
+                  </p>
+
+                  <p className="text-xs text-emerald-600 mt-2">
+                    Risk Score: {riskScore}/100 • Risk Level: {riskLevel}
+                  </p>
+
+                </div>
+
+              </div>
+
+            </div>
+          )}
+
+          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-center gap-2">
+
+            <Clock3 className="w-4 h-4 text-slate-400" />
+
+            <p className="text-xs text-slate-400 text-center">
+              Officer remarks are associated with the current screening
+              session.
+            </p>
+
+          </div>
+
+        </div>
+
       </div>
     </div>
   );
