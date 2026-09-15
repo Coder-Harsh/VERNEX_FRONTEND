@@ -13,9 +13,9 @@ export default function FaceVerification() {
 
   if (status === 'idle' || !document) {
     return (
-      <div className="flex flex-col items-center justify-center h-[60vh] text-slate-500">
+      <div className="flex flex-col items-center justify-center h-[60vh] text-slate-500 dark:text-slate-400">
         <ShieldCheck className="w-16 h-16 mb-4 opacity-50" />
-        <h2 className="text-xl font-semibold">Biometric Engine Standby</h2>
+        <h2 className="text-xl font-semibold text-slate-900 dark:text-white">Biometric Engine Standby</h2>
         <p className="text-sm">Please process a document first.</p>
       </div>
     );
@@ -75,18 +75,18 @@ export default function FaceVerification() {
         <div className="lg:col-span-5 space-y-6">
           
           {/* 1. Document Photo Box */}
-          <div className="bg-[#0f172a] border border-slate-700/50 rounded-xl p-5 shadow-lg">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm dark:bg-slate-900 dark:border-slate-800 dark:shadow-lg">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">Document Photo</h3>
-              <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">
+              <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wider dark:text-slate-200">Document Photo</h3>
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
                 EXTRACTED
               </span>
             </div>
             <div className="flex justify-center items-center py-8">
-              <div className="w-32 h-40 bg-slate-800/50 rounded-lg border border-slate-700 flex items-center justify-center relative overflow-hidden">
+              <div className="w-32 h-40 bg-slate-100 rounded-lg border border-slate-200 dark:bg-slate-800/50 dark:border-slate-700 flex items-center justify-center relative overflow-hidden">
                 {/* Yahan future me ID card se cut ki hui photo aayegi. Abhi icon h. */}
                 {faceDetected ? (
-                  <User className="w-16 h-16 text-slate-500" />
+                  <User className="w-16 h-16 text-slate-500 dark:text-slate-400" />
                 ) : (
                   <XCircle className="w-12 h-12 text-red-500/50" />
                 )}
@@ -96,10 +96,10 @@ export default function FaceVerification() {
           </div>
 
           {/* 2. Live Capture Box */}
-          <div className="bg-[#0f172a] border border-slate-700/50 rounded-xl p-5 shadow-lg">
+          <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm dark:bg-slate-900 dark:border-slate-800 dark:shadow-lg">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider">Presented Person</h3>
-              <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">
+              <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wider dark:text-slate-200">Presented Person</h3>
+              <span className="text-xs font-bold px-2 py-0.5 rounded bg-slate-100 border border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
                 LIVE CAPTURE
               </span>
             </div>
@@ -116,16 +116,16 @@ export default function FaceVerification() {
               {!livePhoto ? (
                 <button 
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-40 h-40 border-2 border-dashed border-slate-600 rounded-xl flex flex-col items-center justify-center gap-3 hover:border-cyan-400 hover:bg-cyan-400/5 transition-all group"
+                  className="w-40 h-40 border-2 border-dashed border-slate-300 rounded-xl dark:border-slate-600 flex flex-col items-center justify-center gap-3 hover:border-cyan-400 hover:bg-cyan-400/5 transition-all group"
                 >
                   <Upload className="w-8 h-8 text-slate-500 group-hover:text-cyan-400" />
-                  <span className="text-sm text-slate-400 group-hover:text-cyan-400">Upload / Sample</span>
+                  <span className="text-sm text-slate-500 group-hover:text-cyan-500 dark:text-slate-400 dark:group-hover:text-cyan-400">Upload / Sample</span>
                 </button>
               ) : (
                 <div className="relative w-40 h-40 rounded-xl overflow-hidden border-2 border-cyan-500/50 cursor-pointer" onClick={() => fileInputRef.current?.click()}>
                   <img src={livePhoto} alt="Live capture" className="w-full h-full object-cover" />
                   {isAnalyzing && (
-                    <div className="absolute inset-0 bg-slate-900/60 flex flex-col items-center justify-center backdrop-blur-sm">
+                    <div className="absolute inset-0 bg-white/80 dark:bg-slate-900/60 flex flex-col items-center justify-center backdrop-blur-sm">
                       <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mb-2" />
                       <span className="text-xs text-cyan-400 font-medium">Scanning...</span>
                     </div>
@@ -138,14 +138,14 @@ export default function FaceVerification() {
 
         {/* RIGHT COLUMN: Results (Col span 7) */}
         <div className="lg:col-span-7">
-          <div className="bg-[#0f172a] border border-slate-700/50 rounded-xl p-6 shadow-lg h-full flex flex-col">
-            <h3 className="text-sm font-semibold text-slate-300 uppercase tracking-wider mb-2">Comparison Results</h3>
-            <p className="text-slate-400 text-sm mb-8">AI-driven biometric facial mapping and liveness analysis.</p>
+          <div className="bg-white border border-slate-200 rounded-xl p-6 shadow-sm h-full flex flex-col dark:bg-slate-900 dark:border-slate-800 dark:shadow-lg">
+            <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wider dark:text-slate-200 mb-2">Comparison Results</h3>
+            <p className="text-slate-500 text-sm mb-8 dark:text-slate-400">AI-driven biometric facial mapping and liveness analysis.</p>
 
             {/* Default State (Before Upload) */}
             {!showResults && !isAnalyzing && (
               <div className="flex-1 flex flex-col items-center justify-center opacity-50">
-                <User className="w-16 h-16 text-slate-600 mb-4" />
+                <User className="w-16 h-16 text-slate-600 mb-4 dark:text-slate-500" />
                 <p className="text-slate-400 text-center">Awaiting live capture sample.<br/>Please upload an image to begin comparison.</p>
               </div>
             )}
@@ -158,7 +158,7 @@ export default function FaceVerification() {
                     <span>Extracting Facial Vectors</span>
                     <Loader2 className="w-4 h-4 animate-spin" />
                   </div>
-                  <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden dark:bg-slate-800">
                     <div className="h-full bg-cyan-400 animate-[pulse_1s_ease-in-out_infinite] w-3/4"></div>
                   </div>
                 </div>
@@ -170,16 +170,16 @@ export default function FaceVerification() {
               <div className="space-y-8 animate-in fade-in duration-500">
                 
                 {/* Simple Checkmarks */}
-                <div className="space-y-4 border-b border-slate-700/50 pb-6">
+                <div className="space-y-4 border-b border-slate-200 pb-6 dark:border-slate-700/50">
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-300">Face Detection</span>
+                    <span className="text-slate-700 dark:text-slate-200">Face Detection</span>
                     <div className="flex items-center gap-2 text-emerald-400">
                       <CheckCircle2 className="w-5 h-5" />
                       <span className="text-sm font-medium">Face detected</span>
                     </div>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-300">Image Quality</span>
+                    <span className="text-slate-700 dark:text-slate-200">Image Quality</span>
                     <div className="flex items-center gap-2 text-emerald-400">
                       <CheckCircle2 className="w-5 h-5" />
                       <span className="text-sm font-medium">Acceptable</span>
@@ -190,19 +190,19 @@ export default function FaceVerification() {
                 {/* Main Match Box */}
                 <div className="space-y-6">
                   <div className="flex justify-between items-center">
-                    <h4 className="text-white font-semibold">Face Comparison</h4>
+                    <h4 className="text-slate-900 dark:text-white font-semibold">Face Comparison</h4>
                     <span className={`text-xs font-bold px-3 py-1 rounded ${isMatchPassed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-red-500/20 text-red-500'}`}>
                       {isMatchPassed ? 'SIMULATED MATCH' : 'MISMATCH'}
                     </span>
                   </div>
 
-                  <div className="bg-slate-900/50 p-6 rounded-lg border border-slate-700/30">
+                  <div className="bg-slate-50 p-6 rounded-lg border border-slate-200 dark:bg-slate-950/50 dark:border-slate-700/30">
                     <div className="flex justify-between text-sm mb-2">
                       <span className="text-slate-400">Similarity Score</span>
                       <span className={`font-bold ${isMatchPassed ? 'text-emerald-400' : 'text-red-400'}`}>{confidenceScore}%</span>
                     </div>
                     {/* Progress Bar */}
-                    <div className="w-full h-2 bg-slate-800 rounded-full mb-6 overflow-hidden">
+                    <div className="w-full h-2 bg-slate-200 rounded-full dark:bg-slate-800 mb-6 overflow-hidden">
                       <div 
                         className={`h-full rounded-full transition-all duration-1000 ${isMatchPassed ? 'bg-emerald-400' : 'bg-red-500'}`} 
                         style={{ width: `${confidenceScore}%` }}
@@ -212,7 +212,7 @@ export default function FaceVerification() {
                     <div className="flex justify-between">
                       <div>
                         <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Confidence</p>
-                        <p className="text-lg font-semibold text-white">{isMatchPassed ? 'High' : 'Low'}</p>
+                        <p className="text-lg font-semibold text-slate-900 dark:text-white">{isMatchPassed ? 'High' : 'Low'}</p>
                       </div>
                       <div className="text-right">
                         <p className="text-xs text-slate-500 uppercase tracking-wider mb-1">Status</p>
@@ -223,7 +223,7 @@ export default function FaceVerification() {
                     </div>
                   </div>
 
-                  <button className="w-full py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-lg transition-colors">
+                  <button className="w-full py-3 bg-cyan-600 hover:bg-cyan-500 text-slate-900 dark:text-white font-semibold rounded-lg transition-colors">
                     DOWNLOAD BIOMETRIC REPORT
                   </button>
                 </div>

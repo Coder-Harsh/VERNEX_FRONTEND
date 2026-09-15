@@ -232,7 +232,7 @@ export default function Settings() {
   };
 
   return (
-    <div className="min-h-full bg-slate-50 text-slate-900">
+    <div className="min-h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
 
       {/* =================================================
           PAGE HEADER
@@ -241,7 +241,7 @@ export default function Settings() {
       <div className="mb-8">
         <div className="flex items-center gap-3">
 
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 border border-cyan-100">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-100 bg-cyan-50 dark:border-cyan-900/50 dark:bg-cyan-950/40">
             <SettingsIcon
               size={22}
               className="text-cyan-600"
@@ -249,11 +249,11 @@ export default function Settings() {
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
               Settings
             </h1>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Configure AI SHIELD system preferences
             </p>
           </div>
@@ -265,11 +265,11 @@ export default function Settings() {
           APPEARANCE
       ================================================= */}
 
-      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
         <div className="mb-6 flex items-center gap-3">
 
-          <div className="rounded-lg bg-cyan-50 p-2">
+          <div className="rounded-lg bg-cyan-50 p-2 dark:bg-cyan-950/40">
             <SettingsIcon
               size={18}
               className="text-cyan-600"
@@ -277,11 +277,11 @@ export default function Settings() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-slate-900">
+            <h2 className="font-semibold text-slate-900 dark:text-white">
               Appearance
             </h2>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Customize the application appearance
             </p>
           </div>
@@ -290,7 +290,7 @@ export default function Settings() {
 
         <div className="max-w-md">
 
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
             Theme
           </label>
 
@@ -302,18 +302,18 @@ export default function Settings() {
                 e.target.value
               )
             }
-            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-cyan-400 dark:focus:ring-cyan-900/50"
           >
-            <option value="Light">
+            <option value="Light" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
               Light
             </option>
 
-            <option value="Dark">
+            <option value="Dark" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
               Dark
             </option>
           </select>
 
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
             Light mode is recommended for the AI SHIELD dashboard.
           </p>
 
@@ -324,11 +324,11 @@ export default function Settings() {
           NOTIFICATIONS
       ================================================= */}
 
-      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
         <div className="mb-6 flex items-center gap-3">
 
-          <div className="rounded-lg bg-cyan-50 p-2">
+          <div className="rounded-lg bg-cyan-50 p-2 dark:bg-cyan-950/40">
             <Bell
               size={18}
               className="text-cyan-600"
@@ -336,11 +336,11 @@ export default function Settings() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-slate-900">
+            <h2 className="font-semibold text-slate-900 dark:text-white">
               Notifications
             </h2>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Manage system notifications
             </p>
           </div>
@@ -392,11 +392,11 @@ export default function Settings() {
           SCREENING PREFERENCES
       ================================================= */}
 
-      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
         <div className="mb-6 flex items-center gap-3">
 
-          <div className="rounded-lg bg-cyan-50 p-2">
+          <div className="rounded-lg bg-cyan-50 p-2 dark:bg-cyan-950/40">
             <Shield
               size={18}
               className="text-cyan-600"
@@ -404,11 +404,11 @@ export default function Settings() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-slate-900">
+            <h2 className="font-semibold text-slate-900 dark:text-white">
               Screening Preferences
             </h2>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Configure document screening behavior
             </p>
           </div>
@@ -484,11 +484,11 @@ export default function Settings() {
           CAMERA & OCR
       ================================================= */}
 
-      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
         <div className="mb-6 flex items-center gap-3">
 
-          <div className="rounded-lg bg-cyan-50 p-2">
+          <div className="rounded-lg bg-cyan-50 p-2 dark:bg-cyan-950/40">
             <Camera
               size={18}
               className="text-cyan-600"
@@ -496,11 +496,11 @@ export default function Settings() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-slate-900">
+            <h2 className="font-semibold text-slate-900 dark:text-white">
               Camera & OCR
             </h2>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Configure camera and OCR preferences
             </p>
           </div>
@@ -513,7 +513,7 @@ export default function Settings() {
 
           <div>
 
-            <label className="mb-2 block text-sm font-medium text-slate-700">
+            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
               Preferred Camera
             </label>
 
@@ -525,17 +525,17 @@ export default function Settings() {
                   e.target.value
                 )
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-cyan-400 dark:focus:ring-cyan-900/50"
             >
-              <option value="Default Camera">
+              <option value="Default Camera" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
                 Default Camera
               </option>
 
-              <option value="Integrated Camera">
+              <option value="Integrated Camera" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
                 Integrated Camera
               </option>
 
-              <option value="External Camera">
+              <option value="External Camera" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
                 External Camera
               </option>
             </select>
@@ -546,7 +546,7 @@ export default function Settings() {
 
           <div>
 
-            <label className="mb-2 block text-sm font-medium text-slate-700">
+            <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
               OCR Language
             </label>
 
@@ -558,17 +558,17 @@ export default function Settings() {
                   e.target.value
                 )
               }
-              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+              className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-cyan-400 dark:focus:ring-cyan-900/50"
             >
-              <option value="English">
+              <option value="English" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
                 English
               </option>
 
-              <option value="Hindi">
+              <option value="Hindi" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
                 Hindi
               </option>
 
-              <option value="English + Hindi">
+              <option value="English + Hindi" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
                 English + Hindi
               </option>
             </select>
@@ -582,11 +582,11 @@ export default function Settings() {
           LANGUAGE
       ================================================= */}
 
-      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
         <div className="mb-6 flex items-center gap-3">
 
-          <div className="rounded-lg bg-cyan-50 p-2">
+          <div className="rounded-lg bg-cyan-50 p-2 dark:bg-cyan-950/40">
             <FileText
               size={18}
               className="text-cyan-600"
@@ -594,11 +594,11 @@ export default function Settings() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-slate-900">
+            <h2 className="font-semibold text-slate-900 dark:text-white">
               Language
             </h2>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Choose the application language
             </p>
           </div>
@@ -607,7 +607,7 @@ export default function Settings() {
 
         <div className="max-w-md">
 
-          <label className="mb-2 block text-sm font-medium text-slate-700">
+          <label className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
             Application Language
           </label>
 
@@ -619,18 +619,18 @@ export default function Settings() {
                 e.target.value
               )
             }
-            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+            className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-800 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-cyan-400 dark:focus:ring-cyan-900/50"
           >
-            <option value="English">
+            <option value="English" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
               English
             </option>
 
-            <option value="Hindi">
+            <option value="Hindi" className="bg-white text-slate-900 dark:bg-slate-900 dark:text-white">
               Hindi
             </option>
           </select>
 
-          <p className="mt-2 text-xs text-slate-500">
+          <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
             The selected language is saved for the AI SHIELD application.
           </p>
 
@@ -641,11 +641,11 @@ export default function Settings() {
           SECURITY
       ================================================= */}
 
-      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="mb-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
         <div className="mb-6 flex items-center gap-3">
 
-          <div className="rounded-lg bg-cyan-50 p-2">
+          <div className="rounded-lg bg-cyan-50 p-2 dark:bg-cyan-950/40">
             <Lock
               size={18}
               className="text-cyan-600"
@@ -653,11 +653,11 @@ export default function Settings() {
           </div>
 
           <div>
-            <h2 className="font-semibold text-slate-900">
+            <h2 className="font-semibold text-slate-900 dark:text-white">
               Security
             </h2>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Manage account security
             </p>
           </div>
@@ -669,9 +669,9 @@ export default function Settings() {
        
         {/* SESSION */}
 
-        <div className="mt-6 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="mt-6 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
 
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-100">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-cyan-100 dark:bg-cyan-950">
             <User
               size={18}
               className="text-cyan-600"
@@ -679,11 +679,11 @@ export default function Settings() {
           </div>
 
           <div>
-            <p className="text-sm font-semibold text-slate-900">
+            <p className="text-sm font-semibold text-slate-900 dark:text-white dark:text-white">
               Screening Officer One
             </p>
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-500 dark:text-slate-400">
               Current active session
             </p>
           </div>
@@ -725,7 +725,7 @@ export default function Settings() {
 
         <button
           onClick={handleLogout}
-          className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-6 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-100"
+          className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-6 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-400 dark:hover:bg-red-950/50"
         >
           <LogOut size={18} />
           LOGOUT
@@ -753,14 +753,14 @@ function ToggleRow({
   onChange: (value: boolean) => void;
 }) {
   return (
-    <div className="flex items-center justify-between gap-5 border-b border-slate-100 pb-4 last:border-0">
+    <div className="flex items-center justify-between gap-5 border-b border-slate-100 pb-4 last:border-0 dark:border-slate-800">
 
       <div>
-        <p className="text-sm font-medium text-slate-800">
+        <p className="text-sm font-medium text-slate-800 dark:text-slate-200">
           {title}
         </p>
 
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 dark:text-slate-400">
           {description}
         </p>
       </div>
@@ -772,7 +772,7 @@ function ToggleRow({
         className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
           enabled
             ? "bg-cyan-500"
-            : "bg-slate-300"
+            : "bg-slate-300 dark:bg-slate-700"
         }`}
       >
 

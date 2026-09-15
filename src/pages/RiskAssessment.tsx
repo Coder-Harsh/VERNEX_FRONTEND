@@ -89,17 +89,17 @@ export default function RiskAssessment() {
    */
   if (status === "idle" || !document) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center bg-slate-50">
+      <div className="min-h-[70vh] flex items-center justify-center bg-slate-50 dark:bg-slate-950 transition-colors">
         <div className="text-center">
-          <div className="w-20 h-20 mx-auto mb-5 rounded-full bg-cyan-50 border border-cyan-100 flex items-center justify-center">
-            <Activity className="w-10 h-10 text-cyan-600" />
+          <div className="w-20 h-20 mx-auto mb-5 rounded-full bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-100 dark:border-cyan-900/60 flex items-center justify-center">
+            <Activity className="w-10 h-10 text-cyan-600 dark:text-cyan-400" />
           </div>
 
-          <h2 className="text-xl font-bold text-slate-800">
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
             Risk Engine Standby
           </h2>
 
-          <p className="text-sm text-slate-500 mt-2 max-w-md">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-2 max-w-md">
             Process a document from Document Screening to generate
             an AI threat assessment.
           </p>
@@ -113,22 +113,22 @@ export default function RiskAssessment() {
    */
   if (status === "scanning") {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center bg-slate-50">
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-10 text-center max-w-md">
-          <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-cyan-50 flex items-center justify-center">
-            <Activity className="w-8 h-8 text-cyan-600 animate-pulse" />
+      <div className="min-h-[70vh] flex items-center justify-center bg-slate-50 dark:bg-slate-950 transition-colors">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm dark:shadow-black/20 p-10 text-center max-w-md">
+          <div className="w-16 h-16 mx-auto mb-5 rounded-full bg-cyan-50 dark:bg-cyan-950/40 flex items-center justify-center">
+            <Activity className="w-8 h-8 text-cyan-600 dark:text-cyan-400 animate-pulse" />
           </div>
 
-          <h2 className="text-xl font-bold text-slate-800">
+          <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
             Risk Engine Processing
           </h2>
 
-          <p className="text-sm text-slate-500 mt-2">
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-2">
             AI SHIELD is analyzing the submitted documents and
             calculating the final risk score.
           </p>
 
-          <div className="mt-6 h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div className="mt-6 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
             <div className="h-full w-2/3 bg-cyan-500 rounded-full animate-pulse" />
           </div>
         </div>
@@ -139,24 +139,24 @@ export default function RiskAssessment() {
   /*
    * RISK COLORS
    */
-  let themeColor = "text-emerald-600";
-  let bgColor = "bg-emerald-50";
-  let borderColor = "border-emerald-200";
+  let themeColor = "text-emerald-600 dark:text-emerald-400";
+  let bgColor = "bg-emerald-50 dark:bg-emerald-950/40";
+  let borderColor = "border-emerald-200 dark:border-emerald-900/60";
   let ringColor = "#10b981";
   let StatusIcon = ShieldCheck;
 
   if (riskLevel === "Medium") {
-    themeColor = "text-amber-600";
-    bgColor = "bg-amber-50";
-    borderColor = "border-amber-200";
+    themeColor = "text-amber-600 dark:text-amber-400";
+    bgColor = "bg-amber-50 dark:bg-amber-950/40";
+    borderColor = "border-amber-200 dark:border-amber-900/60";
     ringColor = "#f59e0b";
     StatusIcon = AlertTriangle;
   }
 
   if (riskLevel === "High") {
-    themeColor = "text-red-600";
-    bgColor = "bg-red-50";
-    borderColor = "border-red-200";
+    themeColor = "text-red-600 dark:text-red-400";
+    bgColor = "bg-red-50 dark:bg-red-950/40";
+    borderColor = "border-red-200 dark:border-red-900/60";
     ringColor = "#ef4444";
     StatusIcon = AlertOctagon;
   }
@@ -236,35 +236,41 @@ export default function RiskAssessment() {
 
     if (positive) {
       return {
-        container: "bg-emerald-50 border-emerald-200",
-        text: "text-emerald-700",
+        container:
+          "bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/60",
+        text:
+          "text-emerald-700 dark:text-emerald-300",
         icon: (
-          <CheckCircle2 className="w-5 h-5 text-emerald-600" />
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
         ),
       };
     }
 
     if (negative) {
       return {
-        container: "bg-red-50 border-red-200",
-        text: "text-red-700",
+        container:
+          "bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-900/60",
+        text:
+          "text-red-700 dark:text-red-300",
         icon: (
-          <XCircle className="w-5 h-5 text-red-600" />
+          <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
         ),
       };
     }
 
     return {
-      container: "bg-slate-50 border-slate-200",
-      text: "text-slate-700",
+      container:
+        "bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700",
+      text:
+        "text-slate-700 dark:text-slate-300",
       icon: (
-        <Fingerprint className="w-5 h-5 text-slate-500" />
+        <Fingerprint className="w-5 h-5 text-slate-500 dark:text-slate-400" />
       ),
     };
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 px-4 py-6">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 px-4 py-6 transition-colors">
       <div className="max-w-6xl mx-auto space-y-6">
 
         {/* HEADER */}
@@ -273,16 +279,16 @@ export default function RiskAssessment() {
           <div>
             <div className="flex items-center gap-3">
 
-              <div className="w-10 h-10 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center">
-                <ShieldAlert className="w-5 h-5 text-cyan-600" />
+              <div className="w-10 h-10 rounded-xl bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-100 dark:border-cyan-900/60 flex items-center justify-center">
+                <ShieldAlert className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
               </div>
 
               <div>
-                <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+                <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                   AI Risk Assessment
                 </h1>
 
-                <p className="text-sm text-slate-500 mt-1">
+                <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
                   Multi-layered AI analysis and threat assessment
                 </p>
               </div>
@@ -308,15 +314,15 @@ export default function RiskAssessment() {
           {/* SCORE */}
           <div className="lg:col-span-5">
 
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 h-full min-h-[440px] flex flex-col items-center justify-center">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm dark:shadow-black/20 p-8 h-full min-h-[440px] flex flex-col items-center justify-center">
 
               <div className="text-center mb-7">
 
-                <p className="text-xs font-bold uppercase tracking-widest text-slate-500">
+                <p className="text-xs font-bold uppercase tracking-widest text-slate-500 dark:text-slate-400">
                   Overall Risk Score
                 </p>
 
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
                   AI-generated assessment
                 </p>
 
@@ -338,6 +344,7 @@ export default function RiskAssessment() {
                     stroke="#e2e8f0"
                     strokeWidth="12"
                     fill="transparent"
+                    className="dark:opacity-20"
                   />
 
                   <circle
@@ -363,7 +370,7 @@ export default function RiskAssessment() {
                     {animatedScore}
                   </span>
 
-                  <span className="text-xs font-medium text-slate-400 uppercase tracking-widest mt-1">
+                  <span className="text-xs font-medium text-slate-400 dark:text-slate-500 uppercase tracking-widest mt-1">
                     / 100
                   </span>
 
@@ -381,7 +388,7 @@ export default function RiskAssessment() {
                 </span>
               </div>
 
-              <p className="text-xs text-slate-500 text-center max-w-xs mt-5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 text-center max-w-xs mt-5">
 
                 {riskLevel === "Low" &&
                   "Low-risk assessment. The document passed the available security checks."}
@@ -400,22 +407,22 @@ export default function RiskAssessment() {
           {/* ASSESSMENT LOG */}
           <div className="lg:col-span-7">
 
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 h-full">
+            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm dark:shadow-black/20 p-6 h-full">
 
               <div className="flex items-center justify-between mb-5">
 
                 <div>
-                  <h2 className="text-sm font-bold uppercase tracking-wider text-slate-800">
+                  <h2 className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
                     Assessment Log
                   </h2>
 
-                  <p className="text-xs text-slate-500 mt-1">
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                     Evidence and signals used by the risk engine
                   </p>
                 </div>
 
-                <div className="w-9 h-9 rounded-lg bg-cyan-50 flex items-center justify-center">
-                  <Activity className="w-5 h-5 text-cyan-600" />
+                <div className="w-9 h-9 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 flex items-center justify-center">
+                  <Activity className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
                 </div>
 
               </div>
@@ -424,15 +431,15 @@ export default function RiskAssessment() {
 
                 {reasons.length === 0 ? (
 
-                  <div className="border border-dashed border-slate-300 rounded-xl p-8 text-center">
+                  <div className="border border-dashed border-slate-300 dark:border-slate-700 rounded-xl p-8 text-center">
 
-                    <Fingerprint className="w-8 h-8 mx-auto text-slate-400 mb-3" />
+                    <Fingerprint className="w-8 h-8 mx-auto text-slate-400 dark:text-slate-500 mb-3" />
 
-                    <p className="text-sm font-medium text-slate-600">
+                    <p className="text-sm font-medium text-slate-600 dark:text-slate-300">
                       No assessment details available
                     </p>
 
-                    <p className="text-xs text-slate-400 mt-1">
+                    <p className="text-xs text-slate-400 dark:text-slate-500 mt-1">
                       The backend did not return specific risk reasons.
                     </p>
 
@@ -471,11 +478,11 @@ export default function RiskAssessment() {
 
               </div>
 
-              <div className="mt-5 pt-4 border-t border-slate-100 flex items-center gap-2">
+              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
 
                 <div className="w-2 h-2 rounded-full bg-emerald-500" />
 
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-500 dark:text-slate-400">
                   Risk assessment generated from current screening session
                 </span>
 
@@ -490,20 +497,20 @@ export default function RiskAssessment() {
             OFFICER DECISION
             ===================================================== */}
 
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm dark:shadow-black/20 p-6">
 
           <div className="flex items-center gap-3 mb-2">
 
-            <div className="w-9 h-9 rounded-lg bg-cyan-50 flex items-center justify-center">
-              <MessageSquareText className="w-5 h-5 text-cyan-600" />
+            <div className="w-9 h-9 rounded-lg bg-cyan-50 dark:bg-cyan-950/40 flex items-center justify-center">
+              <MessageSquareText className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
             </div>
 
             <div>
-              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-800">
+              <h2 className="text-sm font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
                 Officer Decision & Remarks
               </h2>
 
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Record the final decision and the reason for taking that action
               </p>
             </div>
@@ -519,7 +526,7 @@ export default function RiskAssessment() {
               className={`py-3.5 px-4 rounded-xl border font-semibold transition-all flex items-center justify-center gap-2 ${
                 decision === "APPROVED"
                   ? "bg-emerald-600 text-white border-emerald-600 shadow-md"
-                  : "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
+                  : "bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-900/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/50"
               }`}
             >
               <ShieldCheck className="w-5 h-5" />
@@ -531,7 +538,7 @@ export default function RiskAssessment() {
               className={`py-3.5 px-4 rounded-xl border font-semibold transition-all flex items-center justify-center gap-2 ${
                 decision === "MANUAL REVIEW"
                   ? "bg-amber-500 text-white border-amber-500 shadow-md"
-                  : "bg-amber-50 text-amber-700 border-amber-200 hover:bg-amber-100"
+                  : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-900/60 hover:bg-amber-100 dark:hover:bg-amber-900/50"
               }`}
             >
               <AlertTriangle className="w-5 h-5" />
@@ -545,7 +552,7 @@ export default function RiskAssessment() {
               className={`py-3.5 px-4 rounded-xl border font-semibold transition-all flex items-center justify-center gap-2 ${
                 decision === "REJECTED"
                   ? "bg-red-600 text-white border-red-600 shadow-md"
-                  : "bg-red-50 text-red-700 border-red-200 hover:bg-red-100"
+                  : "bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-300 border-red-200 dark:border-red-900/60 hover:bg-red-100 dark:hover:bg-red-900/50"
               }`}
             >
               <AlertOctagon className="w-5 h-5" />
@@ -560,12 +567,12 @@ export default function RiskAssessment() {
 
           <div className="mt-6">
 
-            <label className="block text-sm font-semibold text-slate-800 mb-2">
+            <label className="block text-sm font-semibold text-slate-800 dark:text-slate-200 mb-2">
               Officer Remarks
               <span className="text-red-500 ml-1">*</span>
             </label>
 
-            <p className="text-xs text-slate-500 mb-3">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
               Explain why this document was approved, rejected, or
               sent for manual review.
             </p>
@@ -586,16 +593,16 @@ export default function RiskAssessment() {
                   : "Select a decision above, then enter the reason for your decision..."
               }
               rows={5}
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-800 text-sm placeholder:text-slate-400 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all"
+              className="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-slate-800 dark:text-slate-100 text-sm placeholder:text-slate-400 dark:placeholder:text-slate-500 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-500/20 focus:border-cyan-500 transition-all"
             />
 
             <div className="flex justify-between items-center mt-2">
 
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-400 dark:text-slate-500">
                 {remarks.length} characters
               </span>
 
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-slate-400 dark:text-slate-500">
                 Required for final decision
               </span>
 
@@ -613,7 +620,7 @@ export default function RiskAssessment() {
               className={`px-6 py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all ${
                 decision && remarks.trim()
                   ? "bg-cyan-600 text-white hover:bg-cyan-700 shadow-sm"
-                  : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  : "bg-slate-200 dark:bg-slate-800 text-slate-400 dark:text-slate-600 cursor-not-allowed"
               }`}
             >
               <Save className="w-4 h-4" />
@@ -621,7 +628,7 @@ export default function RiskAssessment() {
             </button>
 
             {saved && (
-              <div className="flex items-center gap-2 text-sm font-medium text-emerald-600">
+              <div className="flex items-center gap-2 text-sm font-medium text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="w-5 h-5" />
                 Decision and remarks saved successfully
               </div>
@@ -632,23 +639,23 @@ export default function RiskAssessment() {
           {/* SAVED INFORMATION */}
 
           {saved && decision && (
-            <div className="mt-5 p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+            <div className="mt-5 p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60">
 
               <div className="flex items-start gap-3">
 
-                <CheckCircle2 className="w-5 h-5 text-emerald-600 mt-0.5 shrink-0" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mt-0.5 shrink-0" />
 
                 <div>
 
-                  <p className="text-sm font-bold text-emerald-800">
+                  <p className="text-sm font-bold text-emerald-800 dark:text-emerald-300">
                     {decision}
                   </p>
 
-                  <p className="text-sm text-emerald-700 mt-1">
+                  <p className="text-sm text-emerald-700 dark:text-emerald-300 mt-1">
                     {remarks}
                   </p>
 
-                  <p className="text-xs text-emerald-600 mt-2">
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400 mt-2">
                     Risk Score: {riskScore}/100 • Risk Level: {riskLevel}
                   </p>
 
@@ -659,11 +666,11 @@ export default function RiskAssessment() {
             </div>
           )}
 
-          <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-center gap-2">
+          <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center gap-2">
 
-            <Clock3 className="w-4 h-4 text-slate-400" />
+            <Clock3 className="w-4 h-4 text-slate-400 dark:text-slate-500" />
 
-            <p className="text-xs text-slate-400 text-center">
+            <p className="text-xs text-slate-400 dark:text-slate-500 text-center">
               Officer remarks are associated with the current screening
               session.
             </p>

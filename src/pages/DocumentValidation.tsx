@@ -31,14 +31,14 @@ export default function DocumentValidation() {
 
   if (status === "idle" || !document) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center text-slate-500">
-        <ShieldCheck className="mb-4 h-16 w-16 text-slate-300" />
+      <div className="flex min-h-[60vh] flex-col items-center justify-center text-slate-500 dark:text-slate-400">
+        <ShieldCheck className="mb-4 h-16 w-16 text-slate-300 dark:text-slate-600" />
 
-        <h2 className="text-xl font-semibold text-slate-700">
+        <h2 className="text-xl font-semibold text-slate-700 dark:text-slate-200">
           Validation Engine Standby
         </h2>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Please process a document first.
         </p>
       </div>
@@ -170,7 +170,6 @@ export default function DocumentValidation() {
 
   // ---------------------------------------------------------
   // 4. MRZ VALIDATION
-  // Passport-specific
   // ---------------------------------------------------------
 
   if (isPassport || isVisa) {
@@ -436,26 +435,22 @@ export default function DocumentValidation() {
   return (
     <div className="max-w-5xl space-y-6">
 
-      {/* -------------------------------------------------- */}
       {/* HEADER */}
-      {/* -------------------------------------------------- */}
 
       <div>
-        <h1 className="text-2xl font-bold text-slate-800">
+        <h1 className="text-2xl font-bold text-slate-800 dark:text-slate-100">
           Document Validation
         </h1>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Validate extracted information, document consistency,
           security indicators, and available verification checks.
         </p>
       </div>
 
-      {/* -------------------------------------------------- */}
       {/* SUMMARY CARD */}
-      {/* -------------------------------------------------- */}
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
 
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
 
@@ -464,10 +459,10 @@ export default function DocumentValidation() {
             <div
               className={`flex h-12 w-12 items-center justify-center rounded-xl ${
                 failedCount > 0
-                  ? "bg-red-50 text-red-600"
+                  ? "bg-red-50 text-red-600 dark:bg-red-950/40 dark:text-red-400"
                   : warningCount > 0
-                  ? "bg-amber-50 text-amber-600"
-                  : "bg-emerald-50 text-emerald-600"
+                  ? "bg-amber-50 text-amber-600 dark:bg-amber-950/40 dark:text-amber-400"
+                  : "bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400"
               }`}
             >
               {failedCount > 0 ? (
@@ -480,15 +475,15 @@ export default function DocumentValidation() {
             </div>
 
             <div>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Overall Validation Status
               </p>
 
-              <h2 className="text-xl font-bold text-slate-800">
+              <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">
                 {overallStatus}
               </h2>
 
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
                 Document: {documentType}
               </p>
             </div>
@@ -520,9 +515,7 @@ export default function DocumentValidation() {
         </div>
       </div>
 
-      {/* -------------------------------------------------- */}
       {/* RISK INFORMATION */}
-      {/* -------------------------------------------------- */}
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
 
@@ -546,20 +539,18 @@ export default function DocumentValidation() {
 
       </div>
 
-      {/* -------------------------------------------------- */}
       {/* VALIDATION CHECKS */}
-      {/* -------------------------------------------------- */}
 
       <div>
 
         <div className="mb-4 flex items-center justify-between">
 
           <div>
-            <h2 className="text-lg font-semibold text-slate-800">
+            <h2 className="text-lg font-semibold text-slate-800 dark:text-slate-100">
               Validation Checks
             </h2>
 
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Individual verification results from the screening engine.
             </p>
           </div>
@@ -579,29 +570,27 @@ export default function DocumentValidation() {
 
       </div>
 
-      {/* -------------------------------------------------- */}
       {/* PASSPORT / VISA INFORMATION */}
-      {/* -------------------------------------------------- */}
 
       {(isPassport || isVisa) &&
         mrz &&
         Object.keys(mrz).length > 0 && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900">
 
             <div className="mb-5 flex items-center gap-3">
 
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/40 dark:text-blue-400">
                 <FileSearch className="h-5 w-5" />
               </div>
 
               <div>
-                <h2 className="font-semibold text-slate-800">
+                <h2 className="font-semibold text-slate-800 dark:text-slate-100">
                   {isPassport
                     ? "Passport MRZ Validation"
                     : "Visa Document Validation"}
                 </h2>
 
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Machine-readable information detected during OCR.
                 </p>
               </div>
@@ -649,20 +638,18 @@ export default function DocumentValidation() {
           </div>
         )}
 
-      {/* -------------------------------------------------- */}
       {/* VALIDATION DISCLAIMER */}
-      {/* -------------------------------------------------- */}
 
-      <div className="flex gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
+      <div className="flex gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4 dark:border-blue-900/50 dark:bg-blue-950/30">
 
-        <Info className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+        <Info className="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
 
         <div>
-          <p className="text-sm font-semibold text-blue-800">
+          <p className="text-sm font-semibold text-blue-800 dark:text-blue-300">
             Officer Verification Notice
           </p>
 
-          <p className="mt-1 text-xs leading-5 text-blue-700">
+          <p className="mt-1 text-xs leading-5 text-blue-700 dark:text-blue-300/90">
             Automated validation identifies consistency and security
             indicators. A passed check does not by itself prove that
             a document is genuine. Suspicious or conflicting results
@@ -688,32 +675,50 @@ function ValidationCard({
 }) {
   const styles = {
     passed: {
-      border: "border-emerald-200",
-      background: "bg-emerald-50/40",
-      icon: "bg-emerald-100 text-emerald-600",
-      title: "text-slate-800",
-      description: "text-slate-600",
-      badge: "bg-emerald-100 text-emerald-700 border-emerald-200",
+      border:
+        "border-emerald-200 dark:border-emerald-900/60",
+      background:
+        "bg-emerald-50/40 dark:bg-emerald-950/20",
+      icon:
+        "bg-emerald-100 text-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-400",
+      title:
+        "text-slate-800 dark:text-slate-100",
+      description:
+        "text-slate-600 dark:text-slate-300",
+      badge:
+        "bg-emerald-100 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800",
       label: "PASSED",
     },
 
     warning: {
-      border: "border-amber-200",
-      background: "bg-amber-50/40",
-      icon: "bg-amber-100 text-amber-600",
-      title: "text-slate-800",
-      description: "text-slate-600",
-      badge: "bg-amber-100 text-amber-700 border-amber-200",
+      border:
+        "border-amber-200 dark:border-amber-900/60",
+      background:
+        "bg-amber-50/40 dark:bg-amber-950/20",
+      icon:
+        "bg-amber-100 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400",
+      title:
+        "text-slate-800 dark:text-slate-100",
+      description:
+        "text-slate-600 dark:text-slate-300",
+      badge:
+        "bg-amber-100 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800",
       label: "WARNING",
     },
 
     failed: {
-      border: "border-red-200",
-      background: "bg-red-50/40",
-      icon: "bg-red-100 text-red-600",
-      title: "text-slate-800",
-      description: "text-slate-600",
-      badge: "bg-red-100 text-red-700 border-red-200",
+      border:
+        "border-red-200 dark:border-red-900/60",
+      background:
+        "bg-red-50/40 dark:bg-red-950/20",
+      icon:
+        "bg-red-100 text-red-600 dark:bg-red-950/60 dark:text-red-400",
+      title:
+        "text-slate-800 dark:text-slate-100",
+      description:
+        "text-slate-600 dark:text-slate-300",
+      badge:
+        "bg-red-100 text-red-700 border-red-200 dark:bg-red-950/60 dark:text-red-300 dark:border-red-800",
       label: "FAILED",
     },
   };
@@ -722,7 +727,7 @@ function ValidationCard({
 
   return (
     <div
-      className={`rounded-xl border ${style.border} ${style.background} p-4 transition-all hover:shadow-sm`}
+      className={`rounded-xl border ${style.border} ${style.background} p-4 transition-all hover:shadow-sm dark:hover:shadow-black/20`}
     >
       <div className="flex items-start gap-4">
 
@@ -740,7 +745,7 @@ function ValidationCard({
               {item.title}
             </h3>
 
-            <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-500">
+            <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
               {item.category}
             </span>
 
@@ -778,9 +783,14 @@ function SummaryBadge({
   type: ValidationStatus;
 }) {
   const styles = {
-    passed: "bg-emerald-50 text-emerald-700 border-emerald-200",
-    warning: "bg-amber-50 text-amber-700 border-amber-200",
-    failed: "bg-red-50 text-red-700 border-red-200",
+    passed:
+      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-300 dark:border-emerald-800",
+
+    warning:
+      "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800",
+
+    failed:
+      "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800",
   };
 
   return (
@@ -788,6 +798,7 @@ function SummaryBadge({
       className={`rounded-xl border px-4 py-2 text-center ${styles[type]}`}
     >
       <p className="text-lg font-bold">{count}</p>
+
       <p className="text-[10px] font-semibold uppercase">
         {label}
       </p>
@@ -810,17 +821,17 @@ function InfoCard({
   description: string;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
 
-      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
         {title}
       </p>
 
-      <p className="mt-2 truncate text-xl font-bold text-slate-800">
+      <p className="mt-2 truncate text-xl font-bold text-slate-800 dark:text-slate-100">
         {value}
       </p>
 
-      <p className="mt-1 text-xs text-slate-500">
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
         {description}
       </p>
 
@@ -841,13 +852,13 @@ function Detail({
   value: string;
 }) {
   return (
-    <div className="rounded-lg border border-slate-100 bg-slate-50 p-3">
+    <div className="rounded-lg border border-slate-100 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
 
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-slate-400 dark:text-slate-500">
         {label}
       </p>
 
-      <p className="mt-1 break-words text-sm font-medium text-slate-700">
+      <p className="mt-1 break-words text-sm font-medium text-slate-700 dark:text-slate-200">
         {value}
       </p>
 

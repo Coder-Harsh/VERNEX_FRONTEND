@@ -13,13 +13,7 @@ export const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL ||
   "http://127.0.0.1:8000";
 
-if (!API_BASE_URL) {
-  console.error(
-    "[Config] VITE_API_BASE_URL is not set. " +
-      "Set it in your .env file for local development " +
-      "or in Vercel Environment Variables for production."
-  );
-}
+console.log("[AI SHIELD] API Base URL:", API_BASE_URL);
 
 // ============================================================
 // SCREENING STATUS
@@ -62,6 +56,8 @@ export interface ExtractedData {
   visa_number?: string;
   expiry_date?: string;
   issue_date?: string;
+
+  [key: string]: unknown;
 }
 
 // ============================================================
@@ -128,6 +124,16 @@ interface ScreeningResponse {
   face_match_score?: number | null;
 
   face_match_pass?: boolean | null;
+
+  verification_id?: string;
+
+  document_hash?: string;
+
+  database?: Record<string, unknown>;
+
+  security?: Record<string, unknown>;
+
+  blockchain?: Record<string, unknown>;
 }
 
 // ============================================================
@@ -166,6 +172,16 @@ export interface DocumentData {
   backendMessage?: string;
 
   screenedAt?: string;
+
+  verificationId?: string;
+
+  documentHash?: string;
+
+  databaseData?: Record<string, unknown>;
+
+  securityData?: Record<string, unknown>;
+
+  blockchainData?: Record<string, unknown>;
 
   // ========================================================
   // PRIMARY DOCUMENT
@@ -207,8 +223,6 @@ export interface ScreeningContextType {
 
   riskScoreAvailable: boolean;
 
-  // IMPORTANT:
-  // Now accepts TWO documents.
   startScreening: (
     primaryFile?: File | null,
     secondaryFile?: File | null
@@ -225,6 +239,115 @@ const ScreeningContext =
   createContext<ScreeningContextType | undefined>(
     undefined
   );
+
+// ============================================================
+// HELPER — GET JWT TOKEN
+// ============================================================
+
+function getAccessToken(): string | null {
+  try {
+    return localStorage.getItem("access_token");
+  } catch (error) {
+    console.error(
+      "[AI SHIELD] Unable to access localStorage:",
+      error
+    );
+
+    return null;
+  }
+}
+
+// ============================================================
+// HELPER — BACKEND ERROR MESSAGE
+// ============================================================
+
+function getBackendErrorMessage(
+  response: Response,
+  data?: ScreeningResponse | null
+): string {
+  const status = response.status;
+
+  // ----------------------------------------------------------
+  // 401 — Authentication
+  // ----------------------------------------------------------
+
+  if (status === 401) {
+    return (
+      "Authentication failed. Please log in again."
+    );
+  }
+
+  // ----------------------------------------------------------
+  // 403 — Permission
+  // ----------------------------------------------------------
+
+  if (status === 403) {
+    return (
+      "Access denied. Your account does not have permission to perform screening."
+    );
+  }
+
+  // ----------------------------------------------------------
+  // 404 — Endpoint
+  // ----------------------------------------------------------
+
+  if (status === 404) {
+    return (
+      "Screening API endpoint was not found. Please check that the backend is running the correct version."
+    );
+  }
+
+  // ----------------------------------------------------------
+  // 413 — File too large
+  // ----------------------------------------------------------
+
+  if (status === 413) {
+    return (
+      "The uploaded document is too large. Please upload a smaller file."
+    );
+  }
+
+  // ----------------------------------------------------------
+  // 422 — Validation error
+  // ----------------------------------------------------------
+
+  if (status === 422) {
+    return (
+      data?.message ||
+      "The backend rejected the uploaded data. Please check the document fields and upload format."
+    );
+  }
+
+  // ----------------------------------------------------------
+  // 429 — Rate limit
+  // ----------------------------------------------------------
+
+  if (status === 429) {
+    return (
+      "Too many requests. Please wait a moment and try again."
+    );
+  }
+
+  // ----------------------------------------------------------
+  // 500 — Server error
+  // ----------------------------------------------------------
+
+  if (status >= 500) {
+    return (
+      data?.message ||
+      "The AI SHIELD backend encountered an internal server error."
+    );
+  }
+
+  // ----------------------------------------------------------
+  // Generic error
+  // ----------------------------------------------------------
+
+  return (
+    data?.message ||
+    `Backend request failed (${status}).`
+  );
+}
 
 // ============================================================
 // SCREENING PROVIDER
@@ -259,7 +382,22 @@ export function ScreeningProvider({
     secondaryFile?: File | null
   ) => {
     setStatus("scanning");
-    setProgress(10);
+    setProgress(5);
+
+    // ========================================================
+    // CHECK API URL
+    // ========================================================
+
+    if (!API_BASE_URL) {
+      setStatus("idle");
+      setProgress(0);
+
+      alert(
+        "Backend URL is not configured. Set VITE_API_BASE_URL in your .env file."
+      );
+
+      return;
+    }
 
     // ========================================================
     // CHECK BOTH FILES
@@ -277,16 +415,21 @@ export function ScreeningProvider({
     }
 
     // ========================================================
-    // CHECK API URL
+    // CHECK AUTHENTICATION
     // ========================================================
 
-    if (!API_BASE_URL) {
+    const token = getAccessToken();
+
+    if (!token) {
       setStatus("idle");
       setProgress(0);
 
       alert(
-        "Backend URL is not configured. " +
-          "Set VITE_API_BASE_URL in your .env file."
+        "Authentication required. Please log in before starting document screening."
+      );
+
+      console.error(
+        "[AI SHIELD] No access_token found in localStorage."
       );
 
       return;
@@ -337,48 +480,139 @@ export function ScreeningProvider({
 
       const formData = new FormData();
 
-      // Primary document = Visa
+      /*
+       * IMPORTANT
+       * ------------------------------------------------------
+       * Backend /api/upload expects:
+       *
+       * file             -> primary document
+       * linked_document  -> secondary document
+       *
+       * Do NOT use:
+       * primary_file
+       * secondary_file
+       */
+
       formData.append(
-        "primary_file",
-        primaryFile
+        "file",
+        primaryFile,
+        primaryFile.name
       );
 
-      // Secondary document = Passport
       formData.append(
-        "secondary_file",
-        secondaryFile
+        "linked_document",
+        secondaryFile,
+        secondaryFile.name
       );
 
-      setProgress(30);
+      console.log(
+        "[AI SHIELD] Preparing document upload..."
+      );
+
+      console.log(
+        "[AI SHIELD] Primary document:",
+        primaryFile.name
+      );
+
+      console.log(
+        "[AI SHIELD] Secondary document:",
+        secondaryFile.name
+      );
+
+      setProgress(20);
 
       // ======================================================
-      // SEND BOTH DOCUMENTS TO BACKEND
+      // SEND REQUEST
       // ======================================================
+
+      console.log(
+        "[AI SHIELD] Sending request to:",
+        `${API_BASE_URL}/api/upload`
+      );
 
       const response = await fetch(
         `${API_BASE_URL}/api/upload`,
         {
           method: "POST",
+
+          headers: {
+            /*
+             * Backend security middleware requires:
+             *
+             * Authorization: Bearer <JWT>
+             *
+             * DO NOT add Content-Type here.
+             * Browser automatically creates the correct
+             * multipart/form-data boundary for FormData.
+             */
+
+            Authorization: `Bearer ${token}`,
+          },
+
           body: formData,
         }
       );
 
       setProgress(60);
 
+      console.log(
+        "[AI SHIELD] Backend response status:",
+        response.status
+      );
+
       // ======================================================
       // READ RESPONSE
       // ======================================================
 
-      let data: ScreeningResponse;
+      let data: ScreeningResponse | null = null;
+
+      const responseText = await response.text();
+
+      // ------------------------------------------------------
+      // Empty response
+      // ------------------------------------------------------
+
+      if (!responseText) {
+        if (!response.ok) {
+          throw new Error(
+            getBackendErrorMessage(response)
+          );
+        }
+
+        throw new Error(
+          "Backend returned an empty response."
+        );
+      }
+
+      // ------------------------------------------------------
+      // Parse JSON
+      // ------------------------------------------------------
 
       try {
-        data =
-          (await response.json()) as ScreeningResponse;
-      } catch {
+        data = JSON.parse(
+          responseText
+        ) as ScreeningResponse;
+      } catch (parseError) {
+        console.error(
+          "[AI SHIELD] Invalid JSON response:",
+          responseText
+        );
+
+        if (!response.ok) {
+          throw new Error(
+            `Backend returned an invalid response (${response.status}).`
+          );
+        }
+
         throw new Error(
           "Backend returned an invalid response."
         );
       }
+
+      console.log(
+        "[AI SHIELD] Backend response:",
+        data
+      );
 
       // ======================================================
       // HTTP ERROR
@@ -386,22 +620,28 @@ export function ScreeningProvider({
 
       if (!response.ok) {
         throw new Error(
-          data.message ||
-            `Backend request failed (${response.status}).`
+          getBackendErrorMessage(
+            response,
+            data
+          )
         );
       }
+
+      setProgress(75);
 
       // ======================================================
       // EXTRACT RESPONSE DATA
       // ======================================================
 
-      const extracted =
+      const extracted: ExtractedData =
         data.extracted || {};
 
       const aiMessage =
-        data.reasons?.join(" | ") ||
-        data.message ||
-        "Screening completed";
+        data.reasons &&
+        data.reasons.length > 0
+          ? data.reasons.join(" | ")
+          : data.message ||
+            "Screening completed";
 
       const docType =
         data.document_type_guess ||
@@ -409,7 +649,7 @@ export function ScreeningProvider({
         "Visa + Passport";
 
       // ======================================================
-      // SUCCESS
+      // SUCCESS RESPONSE
       // ======================================================
 
       if (data.status === "success") {
@@ -433,9 +673,11 @@ export function ScreeningProvider({
           fullBackendData: {
             matches: data.matches,
 
-            mismatches: data.mismatches,
+            mismatches:
+              data.mismatches,
 
-            reasons: data.reasons,
+            reasons:
+              data.reasons,
 
             face_detected:
               data.face_detected,
@@ -470,6 +712,21 @@ export function ScreeningProvider({
           screenedAt:
             new Date().toISOString(),
 
+          verificationId:
+            data.verification_id,
+
+          documentHash:
+            data.document_hash,
+
+          databaseData:
+            data.database,
+
+          securityData:
+            data.security,
+
+          blockchainData:
+            data.blockchain,
+
           // ==================================================
           // VISA
           // ==================================================
@@ -500,22 +757,31 @@ export function ScreeningProvider({
         // RISK SCORE
         // ====================================================
 
-        setRiskScore(
+        const backendRiskScore =
           typeof data.risk_score === "number"
             ? data.risk_score
-            : 0
+            : 0;
+
+        setRiskScore(
+          backendRiskScore
         );
 
         setRiskScoreAvailable(
           typeof data.risk_score === "number"
         );
+
+        console.log(
+          "[AI SHIELD] Screening completed successfully."
+        );
+
+        return;
       }
 
       // ======================================================
       // BACKEND RETURNED ERROR
       // ======================================================
 
-      else if (data.status === "error") {
+      if (data.status === "error") {
         setProgress(100);
 
         setStatus("complete");
@@ -525,17 +791,50 @@ export function ScreeningProvider({
 
           name:
             "Alert: " +
-            (data.message ||
-              "Backend Failed"),
+            (
+              data.message ||
+              "Backend verification failed"
+            ),
+
+          rawText:
+            extracted.raw_text,
+
+          extractedData:
+            extracted,
 
           fullBackendData: {
-            reasons: data.reasons,
+            matches:
+              data.matches,
+
+            mismatches:
+              data.mismatches,
+
+            reasons:
+              data.reasons,
 
             risk_score:
               data.risk_score,
 
             risk_level:
               data.risk_level,
+
+            face_detected:
+              data.face_detected,
+
+            is_photoshopped:
+              data.is_photoshopped,
+
+            too_perfect:
+              data.too_perfect,
+
+            has_icon:
+              data.has_icon,
+
+            face_match_score:
+              data.face_match_score,
+
+            face_match_pass:
+              data.face_match_pass,
           },
 
           backendStatus: "error",
@@ -546,31 +845,54 @@ export function ScreeningProvider({
 
           screenedAt:
             new Date().toISOString(),
+
+          verificationId:
+            data.verification_id,
+
+          documentHash:
+            data.document_hash,
+
+          databaseData:
+            data.database,
+
+          securityData:
+            data.security,
+
+          blockchainData:
+            data.blockchain,
         });
 
-        setRiskScore(
+        const backendRiskScore =
           typeof data.risk_score === "number"
             ? data.risk_score
-            : 0
+            : 0;
+
+        setRiskScore(
+          backendRiskScore
         );
 
         setRiskScoreAvailable(
           typeof data.risk_score === "number"
         );
+
+        console.warn(
+          "[AI SHIELD] Backend completed screening with an error:",
+          data
+        );
+
+        return;
       }
 
       // ======================================================
       // UNKNOWN RESPONSE
       // ======================================================
 
-      else {
-        throw new Error(
-          "Backend returned an unknown screening status."
-        );
-      }
+      throw new Error(
+        "Backend returned an unknown screening status."
+      );
     } catch (error) {
       console.error(
-        "Backend Error:",
+        "[AI SHIELD] Backend Error:",
         error
       );
 
@@ -584,10 +906,37 @@ export function ScreeningProvider({
 
       setRiskScoreAvailable(false);
 
+      // ======================================================
+      // NETWORK ERROR
+      // ======================================================
+
+      if (
+        error instanceof TypeError &&
+        error.message
+          .toLowerCase()
+          .includes("fetch")
+      ) {
+        alert(
+          "Unable to reach the AI SHIELD backend.\n\n" +
+          "Please check:\n" +
+          "1. FastAPI backend is running.\n" +
+          "2. VITE_API_BASE_URL is correct.\n" +
+          "3. CORS allows your frontend URL.\n" +
+          "4. The backend is reachable at " +
+          `${API_BASE_URL}`
+        );
+
+        return;
+      }
+
+      // ======================================================
+      // NORMAL ERROR
+      // ======================================================
+
       alert(
         error instanceof Error
           ? error.message
-          : "Unable to connect to the backend."
+          : "Unable to connect to the AI SHIELD backend."
       );
     }
   };

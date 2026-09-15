@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback } from "react";
 import VerificationResults from "../components/VerificationResults";
 import { useNavigate } from "react-router-dom";
+
 import {
   UploadCloud,
   File as FileIcon,
@@ -9,6 +10,7 @@ import {
   RefreshCw,
   Camera,
   CheckCircle2,
+  AlertTriangle,
 } from "lucide-react";
 
 import {
@@ -22,6 +24,7 @@ import {
 
 import { Button } from "@/src/components/ui/button";
 import { Progress } from "@/src/components/ui/progress";
+
 import { useScreening } from "@/src/context/ScreeningContext";
 import Webcam from "react-webcam";
 
@@ -39,15 +42,31 @@ export default function DocumentScreening() {
   // DOCUMENT FILES
   // =====================================================
 
-  const [primaryFile, setPrimaryFile] = useState<File | null>(null);
-  const [secondaryFile, setSecondaryFile] = useState<File | null>(null);
+  const [primaryFile, setPrimaryFile] =
+    useState<File | null>(null);
+
+  const [secondaryFile, setSecondaryFile] =
+    useState<File | null>(null);
+
+  // =====================================================
+  // ERROR STATE
+  // =====================================================
+
+  const [screeningError, setScreeningError] =
+    useState<string | null>(null);
+
+  const [isStarting, setIsStarting] =
+    useState(false);
 
   // =====================================================
   // CAMERA STATES
   // =====================================================
 
-  const [primaryCameraOpen, setPrimaryCameraOpen] = useState(false);
-  const [secondaryCameraOpen, setSecondaryCameraOpen] = useState(false);
+  const [primaryCameraOpen, setPrimaryCameraOpen] =
+    useState(false);
+
+  const [secondaryCameraOpen, setSecondaryCameraOpen] =
+    useState(false);
 
   const [primaryCameraError, setPrimaryCameraError] =
     useState<string | null>(null);
@@ -59,11 +78,17 @@ export default function DocumentScreening() {
   // REFS
   // =====================================================
 
-  const primaryInputRef = useRef<HTMLInputElement>(null);
-  const secondaryInputRef = useRef<HTMLInputElement>(null);
+  const primaryInputRef =
+    useRef<HTMLInputElement>(null);
 
-  const primaryWebcamRef = useRef<Webcam>(null);
-  const secondaryWebcamRef = useRef<Webcam>(null);
+  const secondaryInputRef =
+    useRef<HTMLInputElement>(null);
+
+  const primaryWebcamRef =
+    useRef<Webcam>(null);
+
+  const secondaryWebcamRef =
+    useRef<Webcam>(null);
 
   // =====================================================
   // FILE PICKERS
@@ -86,13 +111,12 @@ export default function DocumentScreening() {
   ) => {
     const file = event.target.files?.[0];
 
-    if (!file) {
-      return;
-    }
+    if (!file) return;
 
     setPrimaryFile(file);
     setPrimaryCameraOpen(false);
     setPrimaryCameraError(null);
+    setScreeningError(null);
   };
 
   // =====================================================
@@ -104,13 +128,12 @@ export default function DocumentScreening() {
   ) => {
     const file = event.target.files?.[0];
 
-    if (!file) {
-      return;
-    }
+    if (!file) return;
 
     setSecondaryFile(file);
     setSecondaryCameraOpen(false);
     setSecondaryCameraError(null);
+    setScreeningError(null);
   };
 
   // =====================================================
@@ -124,70 +147,81 @@ export default function DocumentScreening() {
     const arr = dataurl.split(",");
 
     const mime =
-      arr[0].match(/:(.*?);/)?.[1] || "image/jpeg";
+      arr[0].match(/:(.*?);/)?.[1] ||
+      "image/jpeg";
 
     const bstr = atob(arr[1]);
+
     const n = bstr.length;
+
     const u8arr = new Uint8Array(n);
 
     for (let i = 0; i < n; i++) {
       u8arr[i] = bstr.charCodeAt(i);
     }
 
-    return new File([u8arr], filename, {
-      type: mime,
-    });
+    return new File(
+      [u8arr],
+      filename,
+      {
+        type: mime,
+      }
+    );
   };
 
   // =====================================================
   // CAPTURE VISA
   // =====================================================
 
-  const capturePrimaryPhoto = useCallback(() => {
-    const imageSrc =
-      primaryWebcamRef.current?.getScreenshot();
+  const capturePrimaryPhoto =
+    useCallback(() => {
+      const imageSrc =
+        primaryWebcamRef.current?.getScreenshot();
 
-    if (!imageSrc) {
-      setPrimaryCameraError(
-        "Could not capture the Visa image. Please try again."
+      if (!imageSrc) {
+        setPrimaryCameraError(
+          "Could not capture the Visa image. Please try again."
+        );
+        return;
+      }
+
+      const file = dataURLtoFile(
+        imageSrc,
+        "visa_live_capture.jpg"
       );
-      return;
-    }
 
-    const file = dataURLtoFile(
-      imageSrc,
-      "visa_live_capture.jpg"
-    );
-
-    setPrimaryFile(file);
-    setPrimaryCameraOpen(false);
-    setPrimaryCameraError(null);
-  }, []);
+      setPrimaryFile(file);
+      setPrimaryCameraOpen(false);
+      setPrimaryCameraError(null);
+      setScreeningError(null);
+    }, []);
 
   // =====================================================
   // CAPTURE PASSPORT
   // =====================================================
 
-  const captureSecondaryPhoto = useCallback(() => {
-    const imageSrc =
-      secondaryWebcamRef.current?.getScreenshot();
+  const captureSecondaryPhoto =
+    useCallback(() => {
+      const imageSrc =
+        secondaryWebcamRef.current?.getScreenshot();
 
-    if (!imageSrc) {
-      setSecondaryCameraError(
-        "Could not capture the Passport image. Please try again."
+      if (!imageSrc) {
+        setSecondaryCameraError(
+          "Could not capture the Passport image. Please try again."
+        );
+        return;
+      }
+
+      const file = dataURLtoFile(
+        imageSrc,
+        "passport_live_capture.jpg"
       );
-      return;
-    }
 
-    const file = dataURLtoFile(
-      imageSrc,
-      "passport_live_capture.jpg"
-    );
-
-    setSecondaryFile(file);
-    setSecondaryCameraOpen(false);
-    setSecondaryCameraError(null);
-  }, []);
+      setSecondaryFile(file);
+      setSecondaryCameraOpen(false);
+      setSecondaryCameraError(null);
+      setScreeningError(null);
+    }, []);
 
   // =====================================================
   // CLEAR EVERYTHING
@@ -202,6 +236,9 @@ export default function DocumentScreening() {
 
     setPrimaryCameraError(null);
     setSecondaryCameraError(null);
+
+    setScreeningError(null);
+    setIsStarting(false);
 
     if (primaryInputRef.current) {
       primaryInputRef.current.value = "";
@@ -219,34 +256,84 @@ export default function DocumentScreening() {
   // =====================================================
 
   const handleStart = async () => {
-    // Both documents are required
+    setScreeningError(null);
+
+    // -----------------------------------------------
+    // CHECK DOCUMENTS
+    // -----------------------------------------------
+
     if (!primaryFile || !secondaryFile) {
-      alert(
+      setScreeningError(
         "Please upload both Visa and Passport before screening."
       );
       return;
     }
 
+    // -----------------------------------------------
+    // CHECK LOGIN TOKEN
+    // -----------------------------------------------
+
+    const token =
+      localStorage.getItem("access_token");
+
+    if (!token) {
+      setScreeningError(
+        "Authentication required. Please login again before screening."
+      );
+      return;
+    }
+
     try {
-      console.log("Starting screening...");
-      console.log("Visa:", primaryFile.name);
-      console.log("Passport:", secondaryFile.name);
+      setIsStarting(true);
+
+      console.log(
+        "================================"
+      );
+
+      console.log(
+        "AI SHIELD SCREENING STARTED"
+      );
+
+      console.log(
+        "Visa:",
+        primaryFile.name
+      );
+
+      console.log(
+        "Passport:",
+        secondaryFile.name
+      );
+
+      console.log(
+        "Authentication token:",
+        "Available"
+      );
+
+      console.log(
+        "================================"
+      );
 
       // IMPORTANT:
-      // Send BOTH documents to ScreeningContext
+      // ScreeningContext performs the backend request.
       await startScreening(
         primaryFile,
         secondaryFile
       );
+
     } catch (error) {
       console.error(
-        "Screening failed:",
+        "AI SHIELD screening failed:",
         error
       );
 
-      alert(
-        "Screening failed. Please make sure the backend is running."
-      );
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Unable to process the documents.";
+
+      setScreeningError(message);
+    } finally {
+      setIsStarting(false);
     }
   };
 
@@ -299,6 +386,51 @@ export default function DocumentScreening() {
   };
 
   // =====================================================
+  // DOCUMENT CARD
+  // =====================================================
+
+  const renderSelectedFile = (
+    file: File,
+    type: "visa" | "passport"
+  ) => {
+    return (
+      <div className="flex items-center gap-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-900/60 dark:bg-emerald-950/30">
+
+        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md bg-cyan-50 dark:bg-cyan-950/50">
+
+          <FileIcon className="h-7 w-7 text-cyan-600 dark:text-cyan-400" />
+
+        </div>
+
+        <div className="min-w-0 flex-1">
+
+          <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-100">
+            {file.name}
+          </p>
+
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            {(
+              file.size /
+              (1024 * 1024)
+            ).toFixed(2)}{" "}
+            MB
+          </p>
+
+          <p className="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+            {type === "visa"
+              ? "Visa ready for screening"
+              : "Passport ready for screening"}
+          </p>
+
+        </div>
+
+        <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500 dark:text-emerald-400" />
+
+      </div>
+    );
+  };
+
+  // =====================================================
   // UI
   // =====================================================
 
@@ -310,66 +442,98 @@ export default function DocumentScreening() {
       ================================================= */}
 
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
           Document Screening
         </h1>
 
-        <p className="text-slate-500">
+        <p className="text-slate-500 dark:text-slate-400">
           Upload or capture the primary Visa and secondary
           Passport for AI-powered verification.
         </p>
+
       </div>
+
+      {/* =================================================
+          ERROR
+      ================================================= */}
+
+      {screeningError && (
+        <div className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 dark:border-red-900/60 dark:bg-red-950/30">
+
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
+
+          <div className="min-w-0">
+
+            <p className="font-medium text-red-800 dark:text-red-300">
+              Screening Failed
+            </p>
+
+            <p className="mt-1 break-words text-sm text-red-600 dark:text-red-400">
+              {screeningError}
+            </p>
+
+          </div>
+
+        </div>
+      )}
 
       {/* =================================================
           SCREENING CARD
       ================================================= */}
 
-      <Card className="border-slate-200 bg-white shadow-sm">
+      <Card className="border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
         <CardHeader>
-          <CardTitle className="text-slate-900">
+
+          <CardTitle className="text-slate-900 dark:text-white">
             Screening Input
           </CardTitle>
 
-          <CardDescription className="text-slate-500">
+          <CardDescription className="text-slate-500 dark:text-slate-400">
             Both documents are required before screening.
           </CardDescription>
+
         </CardHeader>
 
         <CardContent className="space-y-8">
 
           {/* =================================================
-              PRIMARY DOCUMENT - VISA
+              VISA
           ================================================= */}
 
           <div className="space-y-4">
 
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">
+
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                 Primary Document
               </h2>
 
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Select or capture the applicant&apos;s Visa.
               </p>
+
             </div>
 
-            <div className="rounded-xl border border-cyan-200 bg-cyan-50/40 p-5">
+            <div className="rounded-xl border border-cyan-200 bg-cyan-50/40 p-5 dark:border-cyan-900/60 dark:bg-cyan-950/20">
 
               <div className="mb-5 flex items-center justify-between">
 
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-slate-500">
+
+                  <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Document Type
                   </p>
 
-                  <p className="text-lg font-semibold text-cyan-600">
+                  <p className="text-lg font-semibold text-cyan-600 dark:text-cyan-400">
                     Visa
                   </p>
+
                 </div>
 
                 {primaryFile && (
-                  <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+                  <CheckCircle2 className="h-6 w-6 text-emerald-500 dark:text-emerald-400" />
                 )}
 
               </div>
@@ -390,7 +554,10 @@ export default function DocumentScreening() {
                     className="h-auto max-h-[400px] w-full object-cover"
                     onUserMediaError={(err) => {
                       setPrimaryCameraError(
-                        getCameraError(err, "Visa")
+                        getCameraError(
+                          err,
+                          "Visa"
+                        )
                       );
 
                       setPrimaryCameraOpen(false);
@@ -409,7 +576,9 @@ export default function DocumentScreening() {
                     </Button>
 
                     <Button
-                      onClick={capturePrimaryPhoto}
+                      onClick={
+                        capturePrimaryPhoto
+                      }
                       className="bg-cyan-600 text-white hover:bg-cyan-500"
                     >
                       <Camera className="mr-2 h-4 w-4" />
@@ -422,10 +591,10 @@ export default function DocumentScreening() {
 
               ) : (
 
-                <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white p-8">
+                <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white p-8 dark:border-slate-700 dark:bg-slate-950">
 
                   {primaryCameraError && (
-                    <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                    <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-400">
                       {primaryCameraError}
                     </div>
                   )}
@@ -433,7 +602,9 @@ export default function DocumentScreening() {
                   <input
                     type="file"
                     ref={primaryInputRef}
-                    onChange={handlePrimaryFileChange}
+                    onChange={
+                      handlePrimaryFileChange
+                    }
                     className="hidden"
                     accept="image/jpeg,image/png,application/pdf"
                   />
@@ -442,25 +613,28 @@ export default function DocumentScreening() {
 
                     <div className="flex justify-center gap-10">
 
-                      {/* UPLOAD VISA */}
+                      {/* UPLOAD */}
 
                       <div
                         className="flex cursor-pointer flex-col items-center transition-transform hover:scale-105"
-                        onClick={triggerPrimarySelect}
+                        onClick={
+                          triggerPrimarySelect
+                        }
                       >
-                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100">
 
-                          <UploadCloud className="h-8 w-8 text-cyan-600" />
+                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100 dark:bg-cyan-950/50 dark:hover:bg-cyan-900/60">
+
+                          <UploadCloud className="h-8 w-8 text-cyan-600 dark:text-cyan-400" />
 
                         </div>
 
-                        <span className="text-sm font-medium text-slate-700">
+                        <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
                           Upload Visa
                         </span>
 
                       </div>
 
-                      {/* CAPTURE VISA */}
+                      {/* CAMERA */}
 
                       <div
                         className="flex cursor-pointer flex-col items-center transition-transform hover:scale-105"
@@ -470,13 +644,14 @@ export default function DocumentScreening() {
                           setPrimaryCameraOpen(true);
                         }}
                       >
-                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100">
 
-                          <Camera className="h-8 w-8 text-cyan-600" />
+                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100 dark:bg-cyan-950/50 dark:hover:bg-cyan-900/60">
+
+                          <Camera className="h-8 w-8 text-cyan-600 dark:text-cyan-400" />
 
                         </div>
 
-                        <span className="text-sm font-medium text-slate-700">
+                        <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
                           Capture Visa
                         </span>
 
@@ -486,35 +661,10 @@ export default function DocumentScreening() {
 
                   ) : (
 
-                    /* VISA SELECTED */
-
-                    <div className="flex items-center gap-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-
-                      <div className="flex h-14 w-14 items-center justify-center rounded-md bg-cyan-50">
-
-                        <FileIcon className="h-7 w-7 text-cyan-600" />
-
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-
-                        <p className="truncate text-sm font-medium text-slate-800">
-                          {primaryFile.name}
-                        </p>
-
-                        <p className="text-xs text-slate-500">
-                          {(
-                            primaryFile.size /
-                            (1024 * 1024)
-                          ).toFixed(2)}{" "}
-                          MB
-                        </p>
-
-                      </div>
-
-                      <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-
-                    </div>
+                    renderSelectedFile(
+                      primaryFile,
+                      "visa"
+                    )
 
                   )}
 
@@ -523,40 +673,45 @@ export default function DocumentScreening() {
               )}
 
             </div>
+
           </div>
 
           {/* =================================================
-              SECONDARY DOCUMENT - PASSPORT
+              PASSPORT
           ================================================= */}
 
           <div className="space-y-4">
 
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">
+
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                 Secondary Document
               </h2>
 
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Select or capture the applicant&apos;s Passport.
               </p>
+
             </div>
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-5 dark:border-slate-800 dark:bg-slate-900/50">
 
               <div className="mb-5 flex items-center justify-between">
 
                 <div>
-                  <p className="text-xs uppercase tracking-wider text-slate-500">
+
+                  <p className="text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Document Type
                   </p>
 
-                  <p className="text-lg font-semibold text-cyan-600">
+                  <p className="text-lg font-semibold text-cyan-600 dark:text-cyan-400">
                     Passport
                   </p>
+
                 </div>
 
                 {secondaryFile && (
-                  <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+                  <CheckCircle2 className="h-6 w-6 text-emerald-500 dark:text-emerald-400" />
                 )}
 
               </div>
@@ -577,7 +732,10 @@ export default function DocumentScreening() {
                     className="h-auto max-h-[400px] w-full object-cover"
                     onUserMediaError={(err) => {
                       setSecondaryCameraError(
-                        getCameraError(err, "Passport")
+                        getCameraError(
+                          err,
+                          "Passport"
+                        )
                       );
 
                       setSecondaryCameraOpen(false);
@@ -596,7 +754,9 @@ export default function DocumentScreening() {
                     </Button>
 
                     <Button
-                      onClick={captureSecondaryPhoto}
+                      onClick={
+                        captureSecondaryPhoto
+                      }
                       className="bg-cyan-600 text-white hover:bg-cyan-500"
                     >
                       <Camera className="mr-2 h-4 w-4" />
@@ -609,10 +769,10 @@ export default function DocumentScreening() {
 
               ) : (
 
-                <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white p-8">
+                <div className="rounded-xl border-2 border-dashed border-slate-300 bg-white p-8 dark:border-slate-700 dark:bg-slate-950">
 
                   {secondaryCameraError && (
-                    <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600">
+                    <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-600 dark:border-red-900/60 dark:bg-red-950/30 dark:text-red-400">
                       {secondaryCameraError}
                     </div>
                   )}
@@ -620,7 +780,9 @@ export default function DocumentScreening() {
                   <input
                     type="file"
                     ref={secondaryInputRef}
-                    onChange={handleSecondaryFileChange}
+                    onChange={
+                      handleSecondaryFileChange
+                    }
                     className="hidden"
                     accept="image/jpeg,image/png,application/pdf"
                   />
@@ -629,25 +791,28 @@ export default function DocumentScreening() {
 
                     <div className="flex justify-center gap-10">
 
-                      {/* UPLOAD PASSPORT */}
+                      {/* UPLOAD */}
 
                       <div
                         className="flex cursor-pointer flex-col items-center transition-transform hover:scale-105"
-                        onClick={triggerSecondarySelect}
+                        onClick={
+                          triggerSecondarySelect
+                        }
                       >
-                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100">
 
-                          <UploadCloud className="h-8 w-8 text-cyan-600" />
+                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100 dark:bg-cyan-950/50 dark:hover:bg-cyan-900/60">
+
+                          <UploadCloud className="h-8 w-8 text-cyan-600 dark:text-cyan-400" />
 
                         </div>
 
-                        <span className="text-sm font-medium text-slate-700">
+                        <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
                           Upload Passport
                         </span>
 
                       </div>
 
-                      {/* CAPTURE PASSPORT */}
+                      {/* CAMERA */}
 
                       <div
                         className="flex cursor-pointer flex-col items-center transition-transform hover:scale-105"
@@ -657,13 +822,14 @@ export default function DocumentScreening() {
                           setSecondaryCameraOpen(true);
                         }}
                       >
-                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100">
 
-                          <Camera className="h-8 w-8 text-cyan-600" />
+                        <div className="mb-3 rounded-full bg-cyan-50 p-4 transition-colors hover:bg-cyan-100 dark:bg-cyan-950/50 dark:hover:bg-cyan-900/60">
+
+                          <Camera className="h-8 w-8 text-cyan-600 dark:text-cyan-400" />
 
                         </div>
 
-                        <span className="text-sm font-medium text-slate-700">
+                        <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
                           Capture Passport
                         </span>
 
@@ -673,35 +839,10 @@ export default function DocumentScreening() {
 
                   ) : (
 
-                    /* PASSPORT SELECTED */
-
-                    <div className="flex items-center gap-4 rounded-lg border border-emerald-200 bg-emerald-50 p-4">
-
-                      <div className="flex h-14 w-14 items-center justify-center rounded-md bg-cyan-50">
-
-                        <FileIcon className="h-7 w-7 text-cyan-600" />
-
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-
-                        <p className="truncate text-sm font-medium text-slate-800">
-                          {secondaryFile.name}
-                        </p>
-
-                        <p className="text-xs text-slate-500">
-                          {(
-                            secondaryFile.size /
-                            (1024 * 1024)
-                          ).toFixed(2)}{" "}
-                          MB
-                        </p>
-
-                      </div>
-
-                      <CheckCircle2 className="h-5 w-5 text-emerald-500" />
-
-                    </div>
+                    renderSelectedFile(
+                      secondaryFile,
+                      "passport"
+                    )
 
                   )}
 
@@ -710,19 +851,19 @@ export default function DocumentScreening() {
               )}
 
             </div>
+
           </div>
 
           {/* =================================================
-              AI SCREENING PROGRESS
+              AI PROGRESS
           ================================================= */}
 
           {status === "scanning" && (
-
-            <div className="space-y-4 rounded-lg border border-cyan-200 bg-cyan-50/70 p-6">
+            <div className="space-y-4 rounded-lg border border-cyan-200 bg-cyan-50/70 p-6 dark:border-cyan-900/60 dark:bg-cyan-950/30">
 
               <div className="flex justify-between text-sm font-medium">
 
-                <span className="flex items-center gap-2 text-cyan-600">
+                <span className="flex items-center gap-2 text-cyan-600 dark:text-cyan-400">
 
                   <Loader2 className="h-4 w-4 animate-spin" />
 
@@ -730,7 +871,7 @@ export default function DocumentScreening() {
 
                 </span>
 
-                <span className="text-slate-700">
+                <span className="text-slate-700 dark:text-slate-200">
                   {progress}%
                 </span>
 
@@ -742,7 +883,6 @@ export default function DocumentScreening() {
               />
 
             </div>
-
           )}
 
         </CardContent>
@@ -752,36 +892,43 @@ export default function DocumentScreening() {
         ================================================= */}
 
         {status === "idle" && (
-
-          <CardFooter className="flex justify-between border-t border-slate-200 pt-6">
-
-            {/* CLEAR */}
+          <CardFooter className="flex justify-between border-t border-slate-200 pt-6 dark:border-slate-800">
 
             <Button
               variant="ghost"
               onClick={handleClear}
-              className="text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+              disabled={isStarting}
+              className="text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
             >
               <RefreshCw className="mr-2 h-4 w-4" />
               Clear
             </Button>
 
-            {/* START SCREENING */}
-
             <Button
               onClick={handleStart}
               disabled={
                 !primaryFile ||
-                !secondaryFile
+                !secondaryFile ||
+                isStarting
               }
               className="min-w-[180px] bg-cyan-600 text-white hover:bg-cyan-500 disabled:opacity-40"
             >
-              <PlayCircle className="mr-2 h-4 w-4" />
-              Upload & Screen
+
+              {isStarting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Connecting...
+                </>
+              ) : (
+                <>
+                  <PlayCircle className="mr-2 h-4 w-4" />
+                  Upload & Screen
+                </>
+              )}
+
             </Button>
 
           </CardFooter>
-
         )}
 
       </Card>
@@ -790,9 +937,10 @@ export default function DocumentScreening() {
           VERIFICATION RESULTS
       ================================================= */}
 
-      {primaryFile && secondaryFile && (
-        <VerificationResults />
-      )}
+      {primaryFile &&
+        secondaryFile && (
+          <VerificationResults />
+        )}
 
     </div>
   );

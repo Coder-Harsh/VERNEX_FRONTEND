@@ -30,16 +30,16 @@ export default function OcrExtraction() {
 
   if (status === 'idle' || !document) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh] text-slate-500">
-        <div className="w-20 h-20 rounded-2xl bg-cyan-50 border border-cyan-100 flex items-center justify-center mb-5">
-          <ScanLine className="w-10 h-10 text-cyan-500" />
+      <div className="flex min-h-[60vh] flex-col items-center justify-center text-slate-500 dark:text-slate-400">
+        <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-cyan-100 bg-cyan-50 dark:border-cyan-900/60 dark:bg-cyan-950/40">
+          <ScanLine className="h-10 w-10 text-cyan-500 dark:text-cyan-400" />
         </div>
 
-        <h2 className="text-xl font-semibold text-slate-800">
+        <h2 className="text-xl font-semibold text-slate-800 dark:text-white">
           No Document Scanned
         </h2>
 
-        <p className="text-sm text-slate-500 mt-2">
+        <p className="mt-2 text-center text-sm text-slate-500 dark:text-slate-400">
           Upload a passport, visa, Aadhaar, PAN or driving licence
           from the Document Screening tab.
         </p>
@@ -53,21 +53,21 @@ export default function OcrExtraction() {
 
   if (status === 'scanning') {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[60vh]">
-        <div className="w-20 h-20 rounded-2xl bg-cyan-50 border border-cyan-200 flex items-center justify-center mb-5">
-          <Activity className="w-10 h-10 text-cyan-500 animate-pulse" />
+      <div className="flex min-h-[60vh] flex-col items-center justify-center">
+        <div className="mb-5 flex h-20 w-20 items-center justify-center rounded-2xl border border-cyan-200 bg-cyan-50 dark:border-cyan-900/60 dark:bg-cyan-950/40">
+          <Activity className="h-10 w-10 animate-pulse text-cyan-500 dark:text-cyan-400" />
         </div>
 
-        <h2 className="text-xl font-semibold text-slate-800">
+        <h2 className="text-xl font-semibold text-slate-800 dark:text-white">
           Running OCR Engine...
         </h2>
 
-        <p className="text-sm text-slate-500 mt-2">
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
           Extracting document text and structured identity fields.
         </p>
 
-        <div className="mt-5 w-64 h-2 bg-slate-200 rounded-full overflow-hidden">
-          <div className="h-full w-2/3 bg-cyan-500 rounded-full animate-pulse" />
+        <div className="mt-5 h-2 w-64 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+          <div className="h-full w-2/3 animate-pulse rounded-full bg-cyan-500 dark:bg-cyan-400" />
         </div>
       </div>
     );
@@ -121,25 +121,30 @@ export default function OcrExtraction() {
   };
 
   const formatMRZDate = (value?: string) => {
-    if (!value || value.length !== 6) return value || 'Not detected';
+    if (!value || value.length !== 6) {
+      return value || 'Not detected';
+    }
 
-    return `${value.slice(0, 2)}/${value.slice(2, 4)}/${value.slice(4, 6)}`;
+    return `${value.slice(0, 2)}/${value.slice(
+      2,
+      4
+    )}/${value.slice(4, 6)}`;
   };
 
   const getRiskColor = () => {
     if (!riskScoreAvailable) {
-      return 'bg-amber-50 text-amber-700 border-amber-200';
+      return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/60';
     }
 
     if (riskScore >= 70) {
-      return 'bg-red-50 text-red-700 border-red-200';
+      return 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300 dark:border-red-900/60';
     }
 
     if (riskScore >= 35) {
-      return 'bg-amber-50 text-amber-700 border-amber-200';
+      return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-900/60';
     }
 
-    return 'bg-emerald-50 text-emerald-700 border-emerald-200';
+    return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-900/60';
   };
 
   // ============================================================
@@ -160,37 +165,46 @@ export default function OcrExtraction() {
     copyable?: boolean;
   }) => {
     const colorClasses = {
-      cyan: 'bg-cyan-50 text-cyan-600',
-      green: 'bg-emerald-50 text-emerald-600',
-      amber: 'bg-amber-50 text-amber-600',
-      purple: 'bg-violet-50 text-violet-600',
+      cyan:
+        'bg-cyan-50 text-cyan-600 dark:bg-cyan-950/50 dark:text-cyan-400',
+
+      green:
+        'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-400',
+
+      amber:
+        'bg-amber-50 text-amber-600 dark:bg-amber-950/50 dark:text-amber-400',
+
+      purple:
+        'bg-violet-50 text-violet-600 dark:bg-violet-950/50 dark:text-violet-400',
     };
 
     return (
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow">
-        <div className="flex items-center justify-between mb-3">
+      <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+        <div className="mb-3 flex items-center justify-between">
           <div
-            className={`w-9 h-9 rounded-lg flex items-center justify-center ${colorClasses[color]}`}
+            className={`flex h-9 w-9 items-center justify-center rounded-lg ${colorClasses[color]}`}
           >
             {icon}
           </div>
 
-          {copyable && value && value !== 'Not detected' && (
-            <button
-              onClick={() => copyText(value)}
-              className="text-slate-400 hover:text-cyan-600 transition-colors"
-              title="Copy"
-            >
-              <Copy className="w-4 h-4" />
-            </button>
-          )}
+          {copyable &&
+            value &&
+            value !== 'Not detected' && (
+              <button
+                onClick={() => copyText(value)}
+                className="text-slate-400 transition-colors hover:text-cyan-600 dark:text-slate-500 dark:hover:text-cyan-400"
+                title="Copy"
+              >
+                <Copy className="h-4 w-4" />
+              </button>
+            )}
         </div>
 
-        <p className="text-xs font-medium text-slate-500 uppercase tracking-wide">
+        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
           {label}
         </p>
 
-        <p className="mt-1 text-sm font-semibold text-slate-800 break-words">
+        <p className="mt-1 break-words text-sm font-semibold text-slate-800 dark:text-slate-100">
           {value || 'Not detected'}
         </p>
       </div>
@@ -202,46 +216,52 @@ export default function OcrExtraction() {
   // ============================================================
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6 pb-10">
+    <div className="mx-auto max-w-6xl space-y-6 pb-10">
 
       {/* ========================================================
           HEADER
       ======================================================== */}
 
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
 
         <div>
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-cyan-50 border border-cyan-100 flex items-center justify-center">
-              <FileText className="w-6 h-6 text-cyan-600" />
+
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-cyan-100 bg-cyan-50 dark:border-cyan-900/60 dark:bg-cyan-950/40">
+              <FileText className="h-6 w-6 text-cyan-600 dark:text-cyan-400" />
             </div>
 
             <div>
-              <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
                 OCR Extraction Engine
               </h1>
 
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Structured identity data extracted from the uploaded document.
               </p>
             </div>
+
           </div>
         </div>
 
         <div className="flex items-center gap-3">
 
-          <div className="px-4 py-2 rounded-lg bg-white border border-slate-200 shadow-sm">
-            <p className="text-[10px] text-slate-400 uppercase tracking-wider">
+          {/* DOCUMENT */}
+
+          <div className="rounded-lg border border-slate-200 bg-white px-4 py-2 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+            <p className="text-[10px] uppercase tracking-wider text-slate-400 dark:text-slate-500">
               Document
             </p>
 
-            <p className="text-sm font-semibold text-slate-700">
+            <p className="text-sm font-semibold text-slate-700 dark:text-slate-200">
               {documentType}
             </p>
           </div>
 
+          {/* RISK SCORE */}
+
           <div
-            className={`px-4 py-2 rounded-lg border shadow-sm ${getRiskColor()}`}
+            className={`rounded-lg border px-4 py-2 shadow-sm ${getRiskColor()}`}
           >
             <p className="text-[10px] uppercase tracking-wider opacity-70">
               Risk Score
@@ -261,48 +281,42 @@ export default function OcrExtraction() {
           STRUCTURED INFORMATION
       ======================================================== */}
 
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
-        <div className="flex items-center justify-between mb-5">
+        <div className="mb-5 flex items-center justify-between">
 
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
               Extracted Entities
             </h2>
 
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Information detected by the OCR and document analysis engine.
             </p>
           </div>
 
-          <ShieldCheck className="w-6 h-6 text-emerald-500" />
+          <ShieldCheck className="h-6 w-6 text-emerald-500 dark:text-emerald-400" />
 
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-
-          {/* DOCUMENT */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
 
           <InfoCard
-            icon={<FileText className="w-5 h-5" />}
+            icon={<FileText className="h-5 w-5" />}
             label="Document Class"
             value={documentType}
           />
 
-          {/* PAN */}
-
           <InfoCard
-            icon={<CreditCard className="w-5 h-5" />}
+            icon={<CreditCard className="h-5 w-5" />}
             label="PAN Number"
             value={extracted.pan || 'Not detected'}
             color="green"
             copyable
           />
 
-          {/* AADHAAR */}
-
           <InfoCard
-            icon={<Fingerprint className="w-5 h-5" />}
+            icon={<Fingerprint className="h-5 w-5" />}
             label="Aadhaar"
             value={
               extracted.aadhaar
@@ -312,10 +326,8 @@ export default function OcrExtraction() {
             color="purple"
           />
 
-          {/* DL */}
-
           <InfoCard
-            icon={<CreditCard className="w-5 h-5" />}
+            icon={<CreditCard className="h-5 w-5" />}
             label="Driving Licence"
             value={
               extracted.driving_license ||
@@ -333,30 +345,30 @@ export default function OcrExtraction() {
       ======================================================== */}
 
       {mrz && (
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
-          <div className="flex items-center gap-3 mb-5">
+          <div className="mb-5 flex items-center gap-3">
 
-            <div className="w-10 h-10 rounded-lg bg-indigo-50 flex items-center justify-center">
-              <ScanLine className="w-5 h-5 text-indigo-600" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-950/50">
+              <ScanLine className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
             </div>
 
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                 Passport MRZ Analysis
               </h2>
 
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Machine Readable Zone information extracted from the passport.
               </p>
             </div>
 
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
 
             <InfoCard
-              icon={<CreditCard className="w-5 h-5" />}
+              icon={<CreditCard className="h-5 w-5" />}
               label="Passport Number"
               value={
                 mrz.passport_number ||
@@ -366,21 +378,21 @@ export default function OcrExtraction() {
             />
 
             <InfoCard
-              icon={<User className="w-5 h-5" />}
+              icon={<User className="h-5 w-5" />}
               label="MRZ Name"
               value={mrzName || 'Not detected'}
               color="green"
             />
 
             <InfoCard
-              icon={<Calendar className="w-5 h-5" />}
+              icon={<Calendar className="h-5 w-5" />}
               label="Date of Birth"
               value={formatMRZDate(mrz.birth_date)}
               color="purple"
             />
 
             <InfoCard
-              icon={<Calendar className="w-5 h-5" />}
+              icon={<Calendar className="h-5 w-5" />}
               label="Expiry Date"
               value={formatMRZDate(mrz.expiry)}
               color="amber"
@@ -390,30 +402,32 @@ export default function OcrExtraction() {
 
           {/* MRZ VALIDATION */}
 
-          <div className="mt-5 p-4 rounded-xl border border-slate-200 bg-slate-50">
+          <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
 
             <div className="flex items-center justify-between">
 
               <div>
-                <p className="text-sm font-semibold text-slate-800">
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
                   MRZ Checksum Validation
                 </p>
 
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                   Passport number, date fields and composite MRZ checks.
                 </p>
               </div>
 
               {mrz.valid_checks ? (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">
-                  <CheckCircle2 className="w-4 h-4" />
+                <div className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+                  <CheckCircle2 className="h-4 w-4" />
+
                   <span className="text-xs font-bold">
                     VALID
                   </span>
                 </div>
               ) : (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-red-50 border border-red-200 text-red-700">
-                  <AlertTriangle className="w-4 h-4" />
+                <div className="flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300">
+                  <AlertTriangle className="h-4 w-4" />
+
                   <span className="text-xs font-bold">
                     INVALID
                   </span>
@@ -423,31 +437,31 @@ export default function OcrExtraction() {
             </div>
 
             {mrz.check_details && (
-              <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mt-4">
+              <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-5">
 
                 {Object.entries(mrz.check_details).map(
                   ([key, value]) => (
                     <div
                       key={key}
-                      className="bg-white border border-slate-200 rounded-lg p-3"
+                      className="rounded-lg border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-900"
                     >
-                      <p className="text-[10px] uppercase text-slate-400">
+                      <p className="text-[10px] uppercase text-slate-400 dark:text-slate-500">
                         {key}
                       </p>
 
-                      <div className="flex items-center gap-1 mt-1">
+                      <div className="mt-1 flex items-center gap-1">
 
                         {value ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                          <CheckCircle2 className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
                         ) : (
-                          <AlertTriangle className="w-4 h-4 text-red-500" />
+                          <AlertTriangle className="h-4 w-4 text-red-500 dark:text-red-400" />
                         )}
 
                         <span
                           className={`text-xs font-semibold ${
                             value
-                              ? 'text-emerald-600'
-                              : 'text-red-600'
+                              ? 'text-emerald-600 dark:text-emerald-400'
+                              : 'text-red-600 dark:text-red-400'
                           }`}
                         >
                           {value ? 'PASS' : 'FAIL'}
@@ -471,51 +485,50 @@ export default function OcrExtraction() {
       ======================================================== */}
 
       {Object.keys(qr).length > 0 && (
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
-          <div className="flex items-center gap-3 mb-5">
+          <div className="mb-5 flex items-center gap-3">
 
-            <div className="w-10 h-10 rounded-lg bg-cyan-50 flex items-center justify-center">
-              <QrCode className="w-5 h-5 text-cyan-600" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-50 dark:bg-cyan-950/50">
+              <QrCode className="h-5 w-5 text-cyan-600 dark:text-cyan-400" />
             </div>
 
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">
+              <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
                 QR / Embedded Data
               </h2>
 
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-500 dark:text-slate-400">
                 Structured information detected from the document QR code.
               </p>
             </div>
 
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
 
             <InfoCard
-              icon={<Fingerprint className="w-5 h-5" />}
+              icon={<Fingerprint className="h-5 w-5" />}
               label="QR Aadhaar"
               value={
                 qr.aadhaar
                   ? maskAadhaar(qr.aadhaar)
                   : 'Not detected'
-                }
+              }
               color="purple"
             />
 
             <InfoCard
-              icon={<CreditCard className="w-5 h-5" />}
+              icon={<CreditCard className="h-5 w-5" />}
               label="QR PAN"
               value={
-                qr.pan ||
-                'Not detected'
+                qr.pan || 'Not detected'
               }
               color="green"
             />
 
             <InfoCard
-              icon={<ShieldCheck className="w-5 h-5" />}
+              icon={<ShieldCheck className="h-5 w-5" />}
               label="QR Signature"
               value={
                 extracted.qr_signature_verified === true
@@ -536,25 +549,25 @@ export default function OcrExtraction() {
           RAW OCR TEXT
       ======================================================== */}
 
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+        <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
 
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
               Raw OCR Output
             </h2>
 
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Complete text returned by the backend OCR pipeline.
             </p>
           </div>
 
           <button
             onClick={() => copyText(rawText)}
-            className="flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm transition-colors"
+            className="flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-600 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
           >
-            <Copy className="w-4 h-4" />
+            <Copy className="h-4 w-4" />
             Copy
           </button>
 
@@ -562,14 +575,14 @@ export default function OcrExtraction() {
 
         <div className="p-6">
 
-          <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 max-h-[450px] overflow-y-auto">
+          <div className="max-h-[450px] overflow-y-auto rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-700 dark:bg-slate-950">
 
-            <div className="flex items-center gap-2 mb-4 text-xs font-medium text-slate-400 uppercase tracking-wider">
-              <Activity className="w-4 h-4" />
+            <div className="mb-4 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              <Activity className="h-4 w-4" />
               Backend OCR Stream
             </div>
 
-            <pre className="font-mono text-sm text-slate-700 whitespace-pre-wrap leading-6">
+            <pre className="whitespace-pre-wrap font-mono text-sm leading-6 text-slate-700 dark:text-slate-300">
               {rawText}
             </pre>
 
@@ -583,45 +596,51 @@ export default function OcrExtraction() {
           PROCESSING SUMMARY
       ======================================================== */}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        {/* OCR STATUS */}
 
-          <p className="text-xs uppercase tracking-wider text-slate-400">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+
+          <p className="text-xs uppercase tracking-wider text-slate-400 dark:text-slate-500">
             OCR Status
           </p>
 
-          <div className="flex items-center gap-2 mt-2">
-            <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+          <div className="mt-2 flex items-center gap-2">
 
-            <span className="font-semibold text-slate-800">
+            <CheckCircle2 className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />
+
+            <span className="font-semibold text-slate-800 dark:text-slate-100">
               Extraction Complete
             </span>
+
           </div>
 
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        {/* MRZ DETECTION */}
 
-          <p className="text-xs uppercase tracking-wider text-slate-400">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+
+          <p className="text-xs uppercase tracking-wider text-slate-400 dark:text-slate-500">
             MRZ Detection
           </p>
 
-          <div className="flex items-center gap-2 mt-2">
+          <div className="mt-2 flex items-center gap-2">
 
             {mrz ? (
               <>
-                <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                <CheckCircle2 className="h-5 w-5 text-emerald-500 dark:text-emerald-400" />
 
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-slate-800 dark:text-slate-100">
                   MRZ Detected
                 </span>
               </>
             ) : (
               <>
-                <AlertTriangle className="w-5 h-5 text-amber-500" />
+                <AlertTriangle className="h-5 w-5 text-amber-500 dark:text-amber-400" />
 
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-slate-800 dark:text-slate-100">
                   MRZ Not Detected
                 </span>
               </>
@@ -631,27 +650,29 @@ export default function OcrExtraction() {
 
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+        {/* ANALYSIS STATUS */}
 
-          <p className="text-xs uppercase tracking-wider text-slate-400">
+        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+
+          <p className="text-xs uppercase tracking-wider text-slate-400 dark:text-slate-500">
             Analysis Status
           </p>
 
-          <div className="flex items-center gap-2 mt-2">
+          <div className="mt-2 flex items-center gap-2">
 
             {riskScoreAvailable ? (
               <>
-                <ShieldCheck className="w-5 h-5 text-cyan-500" />
+                <ShieldCheck className="h-5 w-5 text-cyan-500 dark:text-cyan-400" />
 
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-slate-800 dark:text-slate-100">
                   Risk Engine Complete
                 </span>
               </>
             ) : (
               <>
-                <AlertTriangle className="w-5 h-5 text-amber-500" />
+                <AlertTriangle className="h-5 w-5 text-amber-500 dark:text-amber-400" />
 
-                <span className="font-semibold text-slate-800">
+                <span className="font-semibold text-slate-800 dark:text-slate-100">
                   Awaiting Risk Score
                 </span>
               </>

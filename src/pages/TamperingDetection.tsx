@@ -34,14 +34,14 @@ export default function TamperingDetection() {
 
   if (status === "idle" || !document) {
     return (
-      <div className="flex min-h-[60vh] flex-col items-center justify-center text-slate-500">
-        <Scan className="mb-4 h-16 w-16 text-slate-300" />
+      <div className="flex min-h-[60vh] flex-col items-center justify-center text-slate-500 dark:text-slate-400">
+        <Scan className="mb-4 h-16 w-16 text-slate-300 dark:text-slate-600" />
 
-        <h2 className="text-xl font-semibold text-slate-700">
+        <h2 className="text-xl font-semibold text-slate-700 dark:text-slate-200">
           Forensic Engine Standby
         </h2>
 
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Please process a document first.
         </p>
       </div>
@@ -70,12 +70,6 @@ export default function TamperingDetection() {
   // OLD MAIN.PY DETECTORS
   // ---------------------------------------------------------
 
-  /*
-   * EXIF / Photoshop metadata
-   *
-   * Old main.py may return is_photoshopped or messages
-   * mentioning Photoshop / edited metadata.
-   */
   const isPhotoshopped =
     backendData.is_photoshopped === true ||
     reasons.some((r: string) => {
@@ -90,12 +84,6 @@ export default function TamperingDetection() {
       );
     });
 
-  /*
-   * Texture / image variance anomaly
-   *
-   * Old main.py uses too_perfect and/or
-   * "texture anomaly" messages.
-   */
   const hasVarianceAnomaly =
     backendData.too_perfect === true ||
     reasons.some((r: string) => {
@@ -108,9 +96,6 @@ export default function TamperingDetection() {
       );
     });
 
-  /*
-   * Artificial overlay / icon detection.
-   */
   const hasOverlay =
     backendData.has_icon === true ||
     reasons.some((r: string) => {
@@ -165,11 +150,6 @@ export default function TamperingDetection() {
     !riskScoreAvailable &&
     !hasSecurityFailure;
 
-  /*
-   * IMPORTANT:
-   * A risk score alone should not be displayed as absolute proof
-   * of tampering. We use it as a security warning.
-   */
   const isTampered =
     isPhotoshopped ||
     hasVarianceAnomaly ||
@@ -192,8 +172,8 @@ export default function TamperingDetection() {
       return {
         label: "FLAGGED",
         className:
-          "bg-red-50 text-red-700 border-red-200",
-        iconClassName: "text-red-600",
+          "border-red-200 bg-red-50 text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-400",
+        iconClassName: "text-red-600 dark:text-red-400",
       };
     }
 
@@ -201,16 +181,16 @@ export default function TamperingDetection() {
       return {
         label: "UNVERIFIED",
         className:
-          "bg-amber-50 text-amber-700 border-amber-200",
-        iconClassName: "text-amber-600",
+          "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-400",
+        iconClassName: "text-amber-600 dark:text-amber-400",
       };
     }
 
     return {
       label: "CLEAR",
       className:
-        "bg-emerald-50 text-emerald-700 border-emerald-200",
-      iconClassName: "text-emerald-600",
+        "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-400",
+      iconClassName: "text-emerald-600 dark:text-emerald-400",
     };
   };
 
@@ -282,16 +262,16 @@ export default function TamperingDetection() {
       <div>
         <div className="flex items-center gap-3">
 
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/50 dark:text-blue-400">
             <Scan className="h-6 w-6" />
           </div>
 
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-800">
+            <h1 className="text-2xl font-bold tracking-tight text-slate-800 dark:text-slate-100">
               AI Tampering Detection
             </h1>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Analyze visual characteristics, metadata, and
               document anomalies for potential manipulation.
             </p>
@@ -310,39 +290,39 @@ export default function TamperingDetection() {
         {/* LEFT - VISUAL ANALYSIS */}
         {/* ================================================= */}
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
           <div className="mb-5 flex items-center justify-between">
 
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-700">
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">
                 Visual Analysis
               </h3>
 
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-slate-400 dark:text-slate-500">
                 Indicative regions identified by the screening engine
               </p>
             </div>
 
-            <ImageIcon className="h-5 w-5 text-slate-400" />
+            <ImageIcon className="h-5 w-5 text-slate-400 dark:text-slate-500" />
 
           </div>
 
           {/* DOCUMENT ANALYSIS AREA */}
 
-          <div className="flex h-[400px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50">
+          <div className="flex h-[400px] items-center justify-center rounded-xl border border-slate-200 bg-slate-50 dark:border-slate-700 dark:bg-slate-950">
 
             {/* DOCUMENT MOCKUP */}
 
-            <div className="relative h-48 w-80 overflow-hidden rounded-xl border border-slate-300 bg-white shadow-md">
+            <div className="relative h-48 w-80 overflow-hidden rounded-xl border border-slate-300 bg-white shadow-md dark:border-slate-600 dark:bg-slate-800">
 
               {/* Document Header */}
 
-              <div className="absolute left-0 right-0 top-0 h-7 border-b border-slate-200 bg-slate-100">
+              <div className="absolute left-0 right-0 top-0 h-7 border-b border-slate-200 bg-slate-100 dark:border-slate-700 dark:bg-slate-700">
 
-                <div className="absolute left-3 top-2 h-2 w-20 rounded bg-slate-300" />
+                <div className="absolute left-3 top-2 h-2 w-20 rounded bg-slate-300 dark:bg-slate-500" />
 
-                <div className="absolute right-3 top-2 h-2 w-10 rounded bg-slate-300" />
+                <div className="absolute right-3 top-2 h-2 w-10 rounded bg-slate-300 dark:bg-slate-500" />
 
               </div>
 
@@ -351,8 +331,8 @@ export default function TamperingDetection() {
               <div
                 className={`absolute left-4 top-12 flex h-24 w-20 items-center justify-center rounded-md border-2 ${
                   photoAreaFlagged
-                    ? "border-amber-500 bg-amber-50"
-                    : "border-emerald-400 bg-emerald-50"
+                    ? "border-amber-500 bg-amber-50 dark:border-amber-400 dark:bg-amber-950/40"
+                    : "border-emerald-400 bg-emerald-50 dark:border-emerald-500 dark:bg-emerald-950/40"
                 }`}
               >
 
@@ -365,8 +345,8 @@ export default function TamperingDetection() {
                 <ImageIcon
                   className={`h-7 w-7 ${
                     photoAreaFlagged
-                      ? "text-amber-500"
-                      : "text-emerald-400"
+                      ? "text-amber-500 dark:text-amber-400"
+                      : "text-emerald-400 dark:text-emerald-500"
                   }`}
                 />
 
@@ -377,8 +357,8 @@ export default function TamperingDetection() {
               <div
                 className={`absolute left-28 right-4 top-12 h-3 rounded border ${
                   textAreaFlagged
-                    ? "border-amber-500 bg-amber-50"
-                    : "border-emerald-300 bg-emerald-50"
+                    ? "border-amber-500 bg-amber-50 dark:border-amber-400 dark:bg-amber-950/40"
+                    : "border-emerald-300 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-950/40"
                 }`}
               />
 
@@ -387,22 +367,22 @@ export default function TamperingDetection() {
               <div
                 className={`absolute left-28 top-[4.5rem] h-3 w-28 rounded border ${
                   textAreaFlagged
-                    ? "border-amber-500 bg-amber-50"
-                    : "border-emerald-300 bg-emerald-50"
+                    ? "border-amber-500 bg-amber-50 dark:border-amber-400 dark:bg-amber-950/40"
+                    : "border-emerald-300 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-950/40"
                 }`}
               />
 
               {/* TEXT REGION 3 */}
 
-              <div className="absolute left-28 top-24 h-3 w-36 rounded border border-emerald-300 bg-emerald-50" />
+              <div className="absolute left-28 top-24 h-3 w-36 rounded border border-emerald-300 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-950/40" />
 
               {/* TEXT REGION 4 */}
 
-              <div className="absolute left-28 top-[6.8rem] h-3 w-24 rounded border border-emerald-300 bg-emerald-50" />
+              <div className="absolute left-28 top-[6.8rem] h-3 w-24 rounded border border-emerald-300 bg-emerald-50 dark:border-emerald-600 dark:bg-emerald-950/40" />
 
               {/* BOTTOM LINE */}
 
-              <div className="absolute bottom-4 left-4 right-4 h-2 rounded bg-slate-100" />
+              <div className="absolute bottom-4 left-4 right-4 h-2 rounded bg-slate-100 dark:bg-slate-700" />
 
               {/* SCANNING LINE */}
 
@@ -414,7 +394,7 @@ export default function TamperingDetection() {
 
           {/* LEGEND */}
 
-          <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-500">
+          <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-500 dark:text-slate-400">
 
             <div className="flex items-center gap-2">
               <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
@@ -441,21 +421,21 @@ export default function TamperingDetection() {
           <div
             className={`rounded-2xl border p-5 ${
               hasAuthenticityFailure
-                ? "border-red-200 bg-red-50"
+                ? "border-red-200 bg-red-50 dark:border-red-900/60 dark:bg-red-950/40"
                 : isUnverified
-                ? "border-amber-200 bg-amber-50"
-                : "border-emerald-200 bg-emerald-50"
+                ? "border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/40"
+                : "border-emerald-200 bg-emerald-50 dark:border-emerald-900/60 dark:bg-emerald-950/40"
             }`}
           >
 
             <div className="flex items-start gap-4">
 
               {hasAuthenticityFailure ? (
-                <AlertTriangle className="mt-0.5 h-7 w-7 shrink-0 text-red-600" />
+                <AlertTriangle className="mt-0.5 h-7 w-7 shrink-0 text-red-600 dark:text-red-400" />
               ) : isUnverified ? (
-                <AlertTriangle className="mt-0.5 h-7 w-7 shrink-0 text-amber-600" />
+                <AlertTriangle className="mt-0.5 h-7 w-7 shrink-0 text-amber-600 dark:text-amber-400" />
               ) : (
-                <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-emerald-600" />
+                <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-emerald-600 dark:text-emerald-400" />
               )}
 
               <div>
@@ -463,16 +443,16 @@ export default function TamperingDetection() {
                 <h3
                   className={`text-lg font-bold ${
                     hasAuthenticityFailure
-                      ? "text-red-700"
+                      ? "text-red-700 dark:text-red-400"
                       : isUnverified
-                      ? "text-amber-700"
-                      : "text-emerald-700"
+                      ? "text-amber-700 dark:text-amber-400"
+                      : "text-emerald-700 dark:text-emerald-400"
                   }`}
                 >
                   {mainStatusTitle}
                 </h3>
 
-                <p className="mt-1 text-sm leading-5 text-slate-600">
+                <p className="mt-1 text-sm leading-5 text-slate-600 dark:text-slate-300">
                   {mainStatusDescription}
                 </p>
 
@@ -486,16 +466,16 @@ export default function TamperingDetection() {
           {/* RISK SCORE */}
           {/* ================================================= */}
 
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
             <div className="flex items-center justify-between">
 
               <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
+                <p className="text-xs font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
                   Risk Assessment
                 </p>
 
-                <p className="mt-1 text-sm text-slate-600">
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
                   Current document risk score
                 </p>
               </div>
@@ -503,10 +483,10 @@ export default function TamperingDetection() {
               <div
                 className={`text-2xl font-bold ${
                   riskScore > 70
-                    ? "text-red-600"
+                    ? "text-red-600 dark:text-red-400"
                     : riskScore > 50
-                    ? "text-amber-600"
-                    : "text-emerald-600"
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-emerald-600 dark:text-emerald-400"
                 }`}
               >
                 {riskScoreAvailable
@@ -517,7 +497,7 @@ export default function TamperingDetection() {
             </div>
 
             {riskScoreAvailable && (
-              <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
 
                 <div
                   className={`h-full rounded-full ${
@@ -625,20 +605,20 @@ export default function TamperingDetection() {
       {/* ================================================= */}
 
       {(reasons.length > 0 || mismatches.length > 0) && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
 
           <div className="mb-5 flex items-center gap-3">
 
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
               <FileWarning className="h-5 w-5" />
             </div>
 
             <div>
-              <h2 className="font-semibold text-slate-800">
+              <h2 className="font-semibold text-slate-800 dark:text-slate-100">
                 Detected Evidence
               </h2>
 
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 Signals returned by the document screening engine.
               </p>
             </div>
@@ -667,22 +647,22 @@ export default function TamperingDetection() {
                     key={`${reason}-${index}`}
                     className={`flex items-start gap-3 rounded-lg border p-3 ${
                       isError
-                        ? "border-red-100 bg-red-50"
-                        : "border-slate-100 bg-slate-50"
+                        ? "border-red-100 bg-red-50 dark:border-red-900/50 dark:bg-red-950/30"
+                        : "border-slate-100 bg-slate-50 dark:border-slate-700 dark:bg-slate-800"
                     }`}
                   >
 
                     {isError ? (
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" />
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-500 dark:text-red-400" />
                     ) : (
-                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" />
                     )}
 
                     <p
                       className={`text-sm ${
                         isError
-                          ? "text-red-700"
-                          : "text-slate-600"
+                          ? "text-red-700 dark:text-red-300"
+                          : "text-slate-600 dark:text-slate-300"
                       }`}
                     >
                       {cleanReason(reason)}
@@ -702,17 +682,17 @@ export default function TamperingDetection() {
       {/* OFFICER NOTICE */}
       {/* ================================================= */}
 
-      <div className="flex gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
+      <div className="flex gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4 dark:border-blue-900/60 dark:bg-blue-950/40">
 
-        <Info className="mt-0.5 h-5 w-5 shrink-0 text-blue-600" />
+        <Info className="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
 
         <div>
 
-          <p className="text-sm font-semibold text-blue-800">
+          <p className="text-sm font-semibold text-blue-800 dark:text-blue-300">
             Officer Review Notice
           </p>
 
-          <p className="mt-1 text-xs leading-5 text-blue-700">
+          <p className="mt-1 text-xs leading-5 text-blue-700 dark:text-blue-300">
             Tampering detection provides automated indicators rather
             than absolute proof of document fraud. A flagged result
             should be reviewed using the available document,
@@ -775,11 +755,11 @@ function DetectorCard({
   status: DetectorState;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md">
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-slate-300 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:shadow-black/20">
 
       <div className="flex items-start gap-4">
 
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-50">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-50 dark:bg-slate-800">
           {icon}
         </div>
 
@@ -787,7 +767,7 @@ function DetectorCard({
 
           <div className="flex flex-wrap items-center justify-between gap-2">
 
-            <h4 className="font-semibold text-slate-800">
+            <h4 className="font-semibold text-slate-800 dark:text-slate-100">
               {title}
             </h4>
 
@@ -799,7 +779,7 @@ function DetectorCard({
 
           </div>
 
-          <p className="mt-1 text-sm leading-5 text-slate-500">
+          <p className="mt-1 text-sm leading-5 text-slate-500 dark:text-slate-400">
             {description}
           </p>
 
