@@ -122,7 +122,8 @@ export default function OcrExtraction() {
   const formatMRZDate = (value?: string) => {
     if (!value || value.length !== 6) return value || 'Not detected';
 
-    return `${value.slice(0, 2)}/${value.slice(2, 4)}/${value.slice(4, 6)}`;
+    // MRZ dates use YYMMDD; display as DD/MM/YY.
+    return `${value.slice(4, 6)}/${value.slice(2, 4)}/${value.slice(0, 2)}`;
   };
 
   const getRiskColor = () => {

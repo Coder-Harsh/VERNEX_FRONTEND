@@ -75,10 +75,18 @@ export default function Analytics() {
   // ===================================================
 
   const fetchAnalytics = async () => {
-    try {
-      const response = await fetch(
-        `${API_BASE_URL}/api/analytics`
+    if (!API_BASE_URL) {
+      setError(
+        "Backend URL is not configured. Set VITE_API_BASE_URL and redeploy."
       );
+      setLoading(false);
+      return;
+    }
+
+    const analyticsUrl = `${API_BASE_URL}/api/analytics`;
+
+    try {
+      const response = await fetch(analyticsUrl);
 
       if (!response.ok) {
         throw new Error(
@@ -95,11 +103,12 @@ export default function Analytics() {
     } catch (err) {
       console.error(
         "Analytics fetch error:",
+        analyticsUrl,
         err
       );
 
       setError(
-        "Unable to connect to the AI SHIELD backend."
+        `Unable to connect to ${analyticsUrl}.`
       );
     } finally {
       setLoading(false);
@@ -198,12 +207,40 @@ export default function Analytics() {
 
             {/* BACKEND STATUS */}
 
-            <div className="flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-2">
+            <div
+              className={`flex items-center gap-2 rounded-full border px-3 py-2 ${
+                error
+                  ? "border-red-200 bg-red-50"
+                  : data
+                  ? "border-emerald-200 bg-emerald-50"
+                  : "border-amber-200 bg-amber-50"
+              }`}
+            >
 
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  error
+                    ? "bg-red-500"
+                    : data
+                    ? "bg-emerald-500"
+                    : "bg-amber-500"
+                }`}
+              />
 
-              <span className="text-xs font-medium text-emerald-700">
-                Backend Connected
+              <span
+                className={`text-xs font-medium ${
+                  error
+                    ? "text-red-700"
+                    : data
+                    ? "text-emerald-700"
+                    : "text-amber-700"
+                }`}
+              >
+                {error
+                  ? "Backend Disconnected"
+                  : data
+                  ? "Backend Connected"
+                  : "Connecting..."}
               </span>
 
             </div>

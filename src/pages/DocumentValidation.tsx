@@ -898,8 +898,9 @@ function parseDocumentDate(value: string): Date | null {
     const currentYear = new Date().getFullYear();
     const currentYY = currentYear % 100;
 
+    // Expiry dates can legitimately be up to ~20 years in the future.
     const year =
-      yy <= currentYY
+      yy <= currentYY + 20
         ? 2000 + yy
         : 1900 + yy;
 

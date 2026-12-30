@@ -16,9 +16,12 @@ import React, {
 // instead of showing a clear warning. The localhost fallback is genuinely
 // useful for local development (import.meta.env.DEV is only true when
 // running `npm run dev`), so it's kept there, but not in a production build.
-export const API_BASE_URL =
+const rawApiBaseUrl = (
   import.meta.env.VITE_API_BASE_URL ||
-  (import.meta.env.DEV ? "http://127.0.0.1:8000" : "");
+  (import.meta.env.DEV ? "http://127.0.0.1:8000" : "")
+).trim();
+
+export const API_BASE_URL = rawApiBaseUrl.replace(/\/+$/, "");
 
 if (!API_BASE_URL) {
   console.error(
@@ -384,8 +387,10 @@ export function ScreeningProvider({
       // SEND BOTH DOCUMENTS TO BACKEND
       // ======================================================
 
+      const uploadUrl = `${API_BASE_URL}/api/upload`;
+
       const response = await fetch(
-        `${API_BASE_URL}/api/upload`,
+        uploadUrl,
         {
           method: "POST",
           body: formData,
@@ -598,8 +603,11 @@ export function ScreeningProvider({
         );
       }
     } catch (error) {
+      const uploadUrl = `${API_BASE_URL}/api/upload`;
+
       console.error(
         "Backend Error:",
+        uploadUrl,
         error
       );
 
@@ -613,10 +621,19 @@ export function ScreeningProvider({
 
       setRiskScoreAvailable(false);
 
-      alert(
+      const message =
         error instanceof Error
           ? error.message
-          : "Unable to connect to the backend."
+          : "Unable to connect to the backend.";
+
+      const isNetworkFailure =
+        error instanceof TypeError ||
+        /networkerror|failed to fetch|load failed/i.test(message);
+
+      alert(
+        isNetworkFailure
+          ? `${message}\n\nRequest URL: ${uploadUrl}\n\nCheck that:\n1. VITE_API_BASE_URL matches your active backend/Cloudflare URL (redeploy Vercel after changing it).\n2. The backend and tunnel are running.\n3. FastAPI CORS allows ${window.location.origin}.`
+          : message
       );
     }
   };

@@ -93,13 +93,15 @@ export default function ScreeningResult() {
   ======================================================= */
 
   const backendLevel =
-    backendData.risk_level;
+    backendData.risk_level
+      ? String(backendData.risk_level).toLowerCase()
+      : "";
 
   const isHighRisk =
     riskScoreAvailable &&
     (
       backendLevel
-        ? backendLevel === "High"
+        ? backendLevel === "high"
         : score >= 70
     );
 
@@ -108,7 +110,7 @@ export default function ScreeningResult() {
     !isHighRisk &&
     (
       backendLevel
-        ? backendLevel === "Medium"
+        ? backendLevel === "medium"
         : score >= 35
     );
 
